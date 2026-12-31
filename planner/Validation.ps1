@@ -18,6 +18,7 @@ function Read-Data([string]$Json) {
         } elseif ($expect -eq 'key' -or ($expect -eq 'first' -and $stack.Peek().end -eq '}')) {
             if ($s[0] -ne '"' -or $s.Length -lt 3) { throw 'Invalid JSON key' }
             if ($s.Contains('\')) { $s = ConvertFrom-Json -InputObject $s }
+            else { $s = $s.Substring(1, $s.Length - 2) }
             if ($stack.Peek().keys.ContainsKey($s)) { throw "Duplicate key $s" }
             $stack.Peek().keys[$s] = 1
             $expect = 'colon'
@@ -113,12 +114,20 @@ function Assert-Shape($Value, $Rule, $Path, [bool]$Partial=$false) {
                 $seen[$item.Trim()] = 1
                 if ($r -eq 'folders') { Assert-Shape $item segment $Path }
                 if ($r -eq 'sandbox' -and ($item -notmatch '^[a-z0-9_-]+$' -or ![IO.File]::Exists("$Root/sandbox/$item.wsb"))) { throw "$Path missing Sandbox file" }
-                if ($r -eq 'accounts' -and $item.Trim() -match '[*?\[\]]|^(everyone|anonymous logon|authenticated users)$') { throw "$Path wildcard account" }
+                if ($r -eq 'accounts' -and $item.Trim() -match '[*?\[\]]|(^|\\)(everyone|anonymous logon|authenticated users|guests|s-1-1-0)$') { throw "$Path wildcard account" }
                 if ($r -eq 'cidrs') {
                     $ip,$prefix = $item.Split('/')
                     $address = $null
                     if ($item -notmatch '^[\da-f:.]+/[1-9]\d{0,2}$' -or ![ipaddress]::TryParse($ip,[ref]$address) -or
-                        [int]$prefix -gt (8*$address.GetAddressBytes().Length) -or $ip -in '0.0.0.0','::') { throw "$Path invalid network scope" }
+                        [int]$prefix -gt (8*$address.GetAddressBytes().Length)) { throw "$Path invalid network scope" }
+                    $bits = [int]$prefix
+                    $bytes = $address.GetAddressBytes()
+                    if ($bytes.Length -eq 4) {
+                        $private = ($bytes[0] -eq 10 -and $bits -ge 8) -or
+                            ($bytes[0] -eq 172 -and $bytes[1] -in (16..31) -and $bits -ge 12) -or
+                            ($bytes[0] -eq 192 -and $bytes[1] -eq 168 -and $bits -ge 16)
+                        if (!$private -or $address.ToString() -ne $ip) { throw "$Path expected a private IPv4 scope" }
+                    } elseif (($bytes[0] -band 254) -ne 252 -or $bits -lt 7) { throw "$Path expected a unique local IPv6 scope" }
                 }
             }
             $r -ne 'empty' -or !$v.Count

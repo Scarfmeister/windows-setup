@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "name": "ReviewPC",
+  "add": ["OBS Studio"],
+  "exclude": ["VLC"],
+  "loginOverrides": {
+    "Discord": false
+  },
+  "hostShare": false,
+  "sshServer": false,
+  "rdpHost": false,
+  "storage": null,
+  "localLlm": false,
+  "settings": {
+    "windows": {
+      "longPaths": true
+    },
+    "maintenance": {
+      "updates": {
+        "featureDeferralDays": 0
+      }
+    }
+  }
+}

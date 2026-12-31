@@ -26,6 +26,11 @@ data = {p.stem: json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=uniq
 apps = data["applications"]["apps"]
 core = {name for name, app in apps.items() if app["core"]}
 net = data["network"]
+example = data["ReviewPC"]
+check(example["version"] == 2 and example["name"] == "ReviewPC", "Example profile")
+check(example["settings"]["maintenance"]["updates"]["featureDeferralDays"] == 0, "Zero override")
+check(example["loginOverrides"]["Discord"] is False, "False override")
+check(set(example["add"] + example["exclude"]) <= apps.keys(), "Example references")
 check(set(net["drives"]) == {"B", "L", "N"}, "Drive letters")
 check(set(net["drives"].values()) <= data["site"].keys(), "Site fields")
 for name in ("TheCommandScarf", "TheDeskScarf", "TheMobileScarf"):

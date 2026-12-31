@@ -39,7 +39,6 @@ function Resolve-Plan($Root, $Profile, $Draft) {
         $pc = Read-Document "$Root/profiles/$Profile.json"
         if ($pc.name -cne $Profile) { throw "profile.name must match $Profile" }
     }
-    $rules = $schema.profile.psobject.Copy()
     $settings = [pscustomobject]@{}
     $types = [pscustomobject]@{}
     foreach ($key in 'windows','network','maintenance','media') {
@@ -51,14 +50,13 @@ function Resolve-Plan($Root, $Profile, $Draft) {
     $defaults = ConvertTo-Json $settings -Depth 30 -Compress
     $paths = @()
     if ($pc.version -eq 2) {
-        $rules | Add-Member NoteProperty settings $types
         Assert-Shape $pc.settings $types settings $true
         $paths = @(Merge-Settings $settings $pc.settings '')
         # Validate the envelope separately from sparse settings.
         $base = $pc.psobject.Copy()
         $base.psobject.Properties.Remove('settings')
         Assert-Shape $base $schema.profile profile
-    } else { Assert-Shape $pc $rules profile }
+    } else { Assert-Shape $pc $schema.profile profile }
     $catalog = Read-Document "$Root/config/applications.json"
     Assert-Shape $catalog $schema.applications applications
     $apps = $catalog.apps
@@ -129,6 +127,9 @@ function Resolve-Plan($Root, $Profile, $Draft) {
         if ($item -notin $windows.protect -or $item -in ($windows.disable + $windows.removeAfterReview)) { $errors += "windows.protect preserve $item" }
     }
     if ($net.share.owner -cnotin ($names + $pc.name)) { $errors += 'network.share.owner missing profile' }
+    if ($net.share.owner -cne $common.network.share.owner) {
+        $errors += 'network.share.owner conflicts with shared owner. Coordinate ownership in the shared configuration.'
+    }
     if ($pc.hostShare -ne ($net.share.owner -ceq $pc.name)) { $errors += 'hostShare must match network.share.owner' }
     if ($pc.hostShare -and (!$pc.storage -or $net.share.path[0].ToString() -ine $pc.storage.letter)) { $errors += 'network.share.path requires matching storage.letter' }
     if ($pc.storage -and $net.drives.psobject.Properties[$pc.storage.letter]) { $errors += 'storage.letter conflicts with network.drives' }
@@ -161,14 +162,21 @@ function Resolve-Plan($Root, $Profile, $Draft) {
         }
     }
     if ($pc.sshServer -and $net.sshKeysOnly) { $warnings += 'sshServer test keys and alternate access before restricting authentication' }
+    if ($windows.sandbox.enabled) { $warnings += 'windows.sandbox requires virtualization support and may require a restart' }
+    if ($windows.powerToys.mouseWithoutBorders.service) { $warnings += 'windows.powerToys.mouseWithoutBorders.service requires administrator review independently of login' }
     if ($pc.storage -and $pc.name -ne $net.share.owner) { $warnings += 'storage verify site volume ID belongs to this computer' }
+    $admin = @('windows.longPaths','windows.sandbox','windows.fullHyperV','windows.wsl','windows.fastStartup',
+        'windows.services','maintenance.updates','network.sshClient','media.localRoot','machine installers')
+    foreach ($role in 'hostShare','sshServer','rdpHost','storage') {
+        if ($pc.$role) { $admin += "machine.$role" }
+    }
     [ordered]@{
         kind='Desired configuration only'; profile=$pc.name; version=$pc.version
         selected=$selected; excluded=$pc.exclude; removalReview=$catalog.explicitUninstall
         applications=@($rows); overlaps=@($overlaps); settings=$settings; overrides=$paths
         machine=[ordered]@{hostShare=$pc.hostShare;sshServer=$pc.sshServer;rdpHost=$pc.rdpHost;storage=$pc.storage;localLlm=$pc.localLlm}
-        futureAdministrator=@('Windows features and machine policies','Services and updates','Inbound access and shares','Machine installers')
-        possibleRestart=@('Windows features including Sandbox and Hyper-V','Updates','Drivers and installers')
+        futureAdministrator=$admin
+        possibleRestart=@('windows.sandbox','windows.fullHyperV','windows.wsl','maintenance.updates','drivers and installers')
         errors=$errors; warnings=$warnings; unresolved=$missing
     }
 }

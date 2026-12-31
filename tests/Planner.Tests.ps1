@@ -84,5 +84,35 @@ Describe 'Read-only planning' {
         ($p | ConvertTo-Json -Depth 30) | Should Not Match 'privatehost'
         '{"trustedCidrs":["0.0.0.0/0"]}' | Set-Content "$fixture/local/site.json" -Encoding UTF8
         (Get-SetupPlan $fixture TheCommandScarf).errors.Count | Should BeGreaterThan 0
+        '{"trustedCidrs":["192.168.1.0/24","fd00::/64"],"sshUsers":["fixture"],"rdpUsers":["fixture"],"shareUsers":["fixture"],"backupUNC":"\\\\store\\backup","nasUNC":"\\\\store\\data","commandUNC":"\\\\TheCommandScarf\\Shared","storageVolumeId":"fixture"}' | Set-Content "$fixture/local/site.json" -Encoding UTF8
+        $p = Get-SetupPlan $fixture TheCommandScarf
+        $p.errors.Count | Should Be 0
+        $p.unresolved.Count | Should Be 0
+        '{"sshUsers":["*"]}' | Set-Content "$fixture/local/site.json" -Encoding UTF8
+        (Get-SetupPlan $fixture TheCommandScarf).errors.Count | Should BeGreaterThan 0
+        '{}' | Set-Content "$fixture/local/site.json" -Encoding UTF8
+    }
+    It 'rejects repeated inventory keys including escaped forms and nested unknown keys' {
+        (Get-SetupPlan -Root $fixture -Draft '{"id":1,"\u0069d":2}').errors[0] | Should Match 'Duplicate'
+        $pc = Get-Content "$fixture/profiles/TheDeskScarf.json" -Raw | ConvertFrom-Json
+        $pc.version = 2
+        $pc | Add-Member NoteProperty settings @{windows=@{sandbox=@{unexpected=$true}}}
+        (Get-DraftPlan).errors[0] | Should Match 'unexpected'
+        $pc.settings = @{network=@{drives=@{B='nasUNC';N='nasUNC'}}}
+        (Get-DraftPlan).errors[0] | Should Match 'duplicate drive'
+        $file = "$fixture/config/applications.json"
+        $raw = Get-Content $file -Raw
+        try {
+            $raw.Replace('"Discord":', '"Firefox":') | Set-Content $file -Encoding UTF8
+            (Get-SetupPlan $fixture TheMobileScarf).errors[0] | Should Match 'Duplicate'
+        } finally { $raw | Set-Content $file -Encoding UTF8 }
+    }
+    It 'emits parseable JSON with stable exit status' {
+        $json = & "$repo/Plan.ps1" -Root $fixture -Profile TheDeskScarf -Format Json
+        $LASTEXITCODE | Should Be 0
+        ($json | ConvertFrom-Json).profile | Should Be TheDeskScarf
+        $json = & "$repo/Plan.ps1" -Root $fixture -Profile Missing -Format Json
+        $LASTEXITCODE | Should Be 2
+        ($json | ConvertFrom-Json).errors[0] | Should Match 'Unknown profile'
     }
 }
