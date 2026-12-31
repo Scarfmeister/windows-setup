@@ -1,13 +1,14 @@
 """Dense Qt tables and schema-driven value controls."""
 import json
+import string
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
+    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from .model import ROOT, read, unique
+from .model import ROOT, read
 
 SCHEMA = read(ROOT / "planner/schema.json")
 HELP = {
@@ -22,10 +23,10 @@ HELP = {
     "windows.protect": "Keep the shared protections. Preserve security, servicing and driver dependencies.",
     "windows.services": "Preserve services. Login choices are separate. Generic disable lists are forbidden.",
     "windows": "Windows preference. Machine policies and optional features may require elevation and restart.",
-    "network.drives": 'Replace the complete letter map, e.g. {"B":"backupUNC"}. Use site field names only.',
+    "network.drives": "Replace the complete mapping. Use each letter once. Actual UNC paths stay private.",
     "network.share": "Owner must host the share on matching storage. Keep private users outside profiles.",
     "network": "Use trusted private networks and named users only. Test keys and alternate access first.",
-    "machine.storage": 'Use null or {"letter":"S","label":"Storage","folders":["Files"],"format":false}. Verify volume ID privately.',
+    "machine.storage": "Select an existing volume. Verify its private ID before future use. Formatting is always off.",
     "machine": "Machine role. Inbound access needs explicit trusted networks and users in local/site.json.",
     "maintenance.backup": "Use a private UNC reference. Test recovery separately. No drive mappings for tasks.",
     "maintenance.updates.activeHoursLocal": "Local start and end hours, 0–23. Overnight ranges are allowed.",
@@ -151,6 +152,55 @@ class Grid(QTableWidget):
         self.setSortingEnabled(True)
 
 
+class StorageForm(QWidget):
+    def __init__(self, rule, value):
+        super().__init__()
+        self.rule = rule
+        form = QFormLayout(self)
+        letters = [c for c in string.ascii_uppercase if c != "C"]
+        if rule == "drives":
+            self.mappings = {}
+            for ref, kind in SCHEMA["site"].items():
+                if kind == "unc":
+                    picker = combo(["Unmapped"] + letters)
+                    for letter, key in value.items():
+                        if key == ref:
+                            picker.setCurrentText(letter)
+                    form.addRow(ref, picker)
+                    self.mappings[ref] = picker
+        else:
+            self.managed = QCheckBox("Manage existing storage")
+            self.managed.setChecked(value is not None)
+            form.addRow(self.managed)
+            self.letter = combo(letters)
+            self.label = QLineEdit()
+            self.folders = QPlainTextEdit()
+            if value:
+                self.letter.setCurrentText(value["letter"])
+                self.label.setText(value["label"])
+                self.folders.setPlainText("\n".join(value["folders"]))
+            for label, control in (("Letter", self.letter), ("Volume label", self.label),
+                                   ("Folders\nOne per line", self.folders)):
+                form.addRow(label, control)
+                self.managed.toggled.connect(control.setEnabled)
+                control.setEnabled(self.managed.isChecked())
+
+    def result(self):
+        if self.rule == "drives":
+            result = {}
+            for ref, picker in self.mappings.items():
+                letter = picker.currentText()
+                if picker.currentIndex():
+                    if letter in result:
+                        raise ValueError(f"Drive {letter} is assigned twice.")
+                    result[letter] = ref
+            return result
+        if self.managed.isChecked():
+            return dict(letter=self.letter.currentText(), label=self.label.text(),
+                        folders=self.folders.toPlainText().splitlines(), format=False)
+        return None
+
+
 class ValueDialog(QDialog):
     def __init__(self, parent, path, rule, value):
         super().__init__(parent)
@@ -177,10 +227,13 @@ class ValueDialog(QDialog):
                 control.setValue(val)
                 box.addWidget(control)
                 self.inputs.append(control)
-        elif rule in ("list", "sandbox", "empty", "volume", "drives"):
-            self.collection = rule in ("list", "sandbox", "empty")
-            box.addWidget(QLabel("One item per line" if self.collection else "JSON object"))
-            control = QPlainTextEdit("\n".join(value) if self.collection else json.dumps(value, indent=2))
+        elif rule in ("volume", "drives"):
+            control = StorageForm(rule, value)
+            self.resize(530, 420 if rule == "volume" else 255)
+        elif rule in ("list", "sandbox", "empty"):
+            self.resize(530, 390)
+            box.addWidget(QLabel("One item per line"))
+            control = QPlainTextEdit("\n".join(value))
             control.setReadOnly(rule == "empty")
         else:
             control = QLineEdit(value)
@@ -196,10 +249,10 @@ class ValueDialog(QDialog):
     def submit(self):
         c = self.control
         try:
-            if isinstance(c, QPlainTextEdit):
-                text = c.toPlainText()
-                self.value = ([x.strip() for x in text.splitlines() if x.strip()] if self.collection
-                              else json.loads(text, object_pairs_hook=unique))
+            if isinstance(c, StorageForm):
+                self.value = c.result()
+            elif isinstance(c, QPlainTextEdit):
+                self.value = [x.strip() for x in c.toPlainText().splitlines() if x.strip()]
             elif self.inputs:
                 numbers = [s.value() for s in self.inputs]
                 self.value = numbers if self.rule == "hours" else numbers[0]
@@ -211,7 +264,7 @@ class ValueDialog(QDialog):
                 self.value = c.text()
             self.accept()
         except ValueError as error:
-            QMessageBox.warning(self, "Check the JSON value", str(error))
+            QMessageBox.warning(self, "Check the setting", str(error))
 
 
 class Applications(QWidget):

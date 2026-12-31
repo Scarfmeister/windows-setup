@@ -20,7 +20,7 @@ from editor.model import (
 )
 from editor.repository import Repository
 from editor.window import Window
-from editor.views import ValueDialog
+from editor.views import ValueDialog, StorageForm
 
 
 class Fixture(unittest.TestCase):
@@ -207,6 +207,19 @@ class LocalGit(Fixture):
 
 
 class Desktop(Fixture):
+    def test_storage_and_mapping_controls(self):
+        storage = self.window.current["machine"]["storage"]
+        volume = StorageForm("volume", storage)
+        self.assertEqual(volume.result(), storage)
+        volume.managed.setChecked(False)
+        self.assertIsNone(volume.result())
+        drives = self.window.current["settings"]["network"]["drives"]
+        mappings = StorageForm("drives", drives)
+        self.assertEqual(mappings.result(), drives)
+        mappings.mappings["nasUNC"].setCurrentText("B")
+        with self.assertRaisesRegex(ValueError, "twice"):
+            mappings.result()
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -325,3 +338,35 @@ class Desktop(Fixture):
         with patch("editor.window.QFileDialog.getSaveFileName", return_value=(str(export), "")):
             w.export()
         self.assertEqual(read(export), w.current)
+
+    def test_git_buttons_in_disposable_checkout(self):
+        w = self.window
+        remote = self.root.parent / "ui.git"
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
+        git("init", "-b", "main")
+        git("config", "user.name", "Qt fixture")
+        git("config", "user.email", "qt@example.invalid")
+        git("add", "profiles", "config", "sandbox")
+        git("commit", "-m", "Fixture")
+        git("init", "--bare", "-b", "main", str(remote))
+        git("remote", "add", "origin", str(remote))
+        git("push", "origin", "main")
+        Document(self.root, new_profile("ExtraPC")).save()
+        w.nav.setCurrentRow(6)
+        view = w.git
+        self.assertEqual(view.files.count(), 1)
+        view.files.setCurrentRow(0)
+        self.wait()
+        self.assertIn("ExtraPC", view.diff.toPlainText())
+        view.files.item(0).setCheckState(Qt.Checked)
+        view.message.setText("Review ExtraPC")
+        with patch("editor.gitview.confirm", return_value=True) as review:
+            view.commit_button.click()
+            self.wait()
+            self.assertEqual(view.files.count(), 0)
+            self.assertEqual(git("log", "-1", "--format=%s"), "Review ExtraPC")
+            view.push_button.click()
+            self.wait()
+            self.assertEqual(review.call_count, 2)
+        self.assertEqual(git("rev-parse", "HEAD"), git("--git-dir=" + str(remote), "rev-parse", "HEAD"))
