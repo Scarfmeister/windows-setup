@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -34,6 +35,13 @@ def decode(raw: bytes) -> dict:
 
 def read(path: Path) -> dict:
     return decode(path.read_bytes())
+
+
+def inputs(root: Path) -> tuple:
+    """Only compare fingerprints. Never pass private values to widgets or logs."""
+    files = sorted((root / "config").glob("*.json")) + [root / "local/site.json"]
+    return tuple((p.name, hashlib.sha256(p.read_bytes()).digest() if p.exists() else None)
+                 for p in files)
 
 
 def plan(root: Path, profile: dict | str | bytes, compare: str = "") -> dict:
@@ -216,7 +224,7 @@ class Document:
                 raise ValueError("Name already exists. Choose a unique computer name.")
         return dest
 
-    def save(self) -> None:
+    def save(self, reviewed: tuple | None = None) -> None:
         if self.read_only:
             raise ValueError("Unsupported profile version")
         dest = self.destination()
@@ -226,6 +234,8 @@ class Document:
 
         def check(tmp: Path):
             validate(self.root, tmp.read_bytes())
+            if reviewed is not None and reviewed != inputs(self.root):
+                raise ValueError("Shared or private inputs changed. Refresh the preview before saving.")
             if rename:
                 owner = read(self.root / "config/network.json")["share"]["owner"]
                 for name in names(self.root):

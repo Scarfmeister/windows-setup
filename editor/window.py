@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
 )
 from .model import (
     ROOT, Document, names, new_profile, duplicate, plan, read, setting,
-    preference, validate, atomic,
+    preference, validate, atomic, inputs,
 )
 from .views import (
     SCHEMA, Grid, Applications, ValueDialog, layout, page, button, combo,
@@ -172,6 +172,7 @@ class Window(QMainWindow):
         bar = layout(True)
         self.other = combo([])
         bar.addWidget(QLabel("Desired configuration"))
+        bar.addWidget(button("Refresh preview", self.preview))
         bar.addStretch()
         bar.addWidget(self.other)
         bar.addWidget(button("Compare", self.compare))
@@ -356,7 +357,7 @@ class Window(QMainWindow):
             def saved(_):
                 self.git.refresh()
                 self.use(self.doc)
-            self.run(self.doc.save, saved)
+            self.run(lambda: self.doc.save(self.reviewed_inputs), saved)
 
     def change(self, action, *args):
         self.doc.edit(action, *args)
@@ -367,17 +368,25 @@ class Window(QMainWindow):
         self.preview()
 
     def preview(self):
+        stamp = inputs(self.root)
+        if stamp != getattr(self, "reviewed_inputs", None):
+            self.defaults = {key: read(self.root / "config" / (key + ".json")) for key in self.defaults}
+            self.original = {}
+        self.reviewed_inputs = stamp
         names_here = names(self.root)
         name = self.doc.data["name"]
         self.selector.clear()
         self.selector.addItems(list(dict.fromkeys([name] + names_here)))
         self.other.clear()
         self.other.addItems([x for x in names_here if x != name])
+        self.current = {}
         self.indicate()
         def compute():
             current = plan(self.root, self.doc.data)
             baseline = self.original or (current if not self.doc.dirty else
                                          plan(self.root, self.doc.saved if self.doc.path else new_profile(name)))
+            if inputs(self.root) != stamp:
+                raise ValueError("Planner inputs changed. Refresh the preview.")
             return current, baseline
         self.run(compute, self.render)
 
@@ -421,8 +430,11 @@ class Window(QMainWindow):
         self.settings_rows()
         if self.doc.read_only or not result.get("settings"):
             self.nav.setCurrentRow(5)
+            self.tabs.setCurrentIndex(0)
             if self.doc.read_only:
                 self.views["File diff"].setPlainText(self.doc.raw.decode("utf-8-sig"))
+            elif self.doc.undo:
+                self.messages.addItem("Undo the invalid edit with Ctrl+Z to restore the previous preview.")
         if getattr(self, "save_as_pending", False):
             self.save_as_pending = False
             self.save_file()

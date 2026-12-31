@@ -106,7 +106,11 @@ class Repository:
         if not message.strip() or review != self.review(list(review.paths)):
             raise ValueError("Missing commit message or files changed. Review again.")
         # --only isolates the selected paths even with unrelated staged changes.
-        self.run("add", "-A", "--", *review.paths)
+        # Only new files need an index entry. Existing paths (including
+        # deletions) are taken from the working tree by git commit --only.
+        new = [p for p in review.paths if self.status().get(p) == "??"]
+        if new:
+            self.run("add", "--intent-to-add", "--", *new)
         self.run("commit", "--only", "-m", message, "--", *review.paths)
 
     def outgoing(self, remote: str, branch: str) -> Outgoing:
@@ -123,8 +127,19 @@ class Repository:
                 self.run("merge-base", "--is-ancestor", base, head)
             except ValueError:
                 raise ValueError("Remote advanced. Fetch and reconcile in Git, then review again.") from None
-        revision = f"{base}..{head}" if base else head
-        commits = self.run("rev-list", "--reverse", revision).splitlines()
+        revisions = [head]
+        if base:
+            revisions.append("^" + base)
+        else:
+            # A new branch can share history already published on other heads.
+            for line in self.run("ls-remote", "--heads", "--", dest).splitlines():
+                sha = line.split()[0]
+                try:
+                    self.run("cat-file", "-e", sha + "^{commit}")
+                except ValueError:
+                    continue
+                revisions.append("^" + sha)
+        commits = self.run("rev-list", "--reverse", *revisions).splitlines()
         if not commits:
             raise ValueError("No outgoing commits.")
         sections = []
