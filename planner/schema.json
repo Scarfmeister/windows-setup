@@ -1,0 +1,64 @@
+{
+  "profile": {
+    "version": "version", "name": "computer", "add": "list", "exclude": "list",
+    "loginOverrides": "logins", "hostShare": "bool", "sshServer": "bool",
+    "rdpHost": "bool", "storage": "volume", "localLlm": "bool"
+  },
+  "volume": {
+    "letter": "letter", "label": "text", "folders": "folders", "format": "false"
+  },
+  "site": {
+    "backupUNC": "unc", "commandUNC": "unc", "nasUNC": "unc", "trustedCidrs": "cidrs",
+    "sshUsers": "accounts", "rdpUsers": "accounts", "shareUsers": "accounts", "storageVolumeId": "nullable"
+  },
+  "applications": {"version": "v1", "apps": "inventory", "explicitUninstall": "list"},
+  "app": {
+    "method": "winget|portable|steam|vendor", "core": "bool", "login": "bool",
+    "description": "?text", "package": "?text", "function": "?text", "update": "?text",
+    "startupSupported": "?bool", "requires": "?list", "settings": "?windows.powerToys.enabled|none"
+  },
+  "windows": {
+    "version": "v1", "editionTarget": "Windows 11 Pro|Windows 11 Enterprise",
+    "longPaths": "bool", "contextMenu": "windows-default|classic",
+    "pdfReader": "text", "fastStartup": "bool", "fullHyperV": "bool", "wsl": "on-demand|enabled|disabled",
+    "sandbox": {"enabled": "bool", "profiles": "sandbox"},
+    "python": {"installer": "text", "runtime": "stable-x64|stable-arm64", "commands": "list", "verify": "text"},
+    "powerToys": {
+      "enabled": "list",
+      "mouseWithoutBorders": {
+        "service": "bool", "sameSubnetOnly": "true", "disableSwitchInFullscreen": "bool",
+        "shareClipboard": "bool", "transferFiles": "bool"
+      }
+    },
+    "removeAfterReview": "list", "disable": "list", "protect": "list",
+    "services": {"default": "preserve|review", "unknownStartup": "review|preserve", "disable": "empty"}
+  },
+  "network": {
+    "version": "v1", "sshClient": "bool", "rdpClient": "bool", "hostScope": "=private-trusted-only",
+    "sshKeysOnly": "bool", "rdpNla": "true", "inboundStartup": "automatic-when-enabled|manual",
+    "driveContext": "=interactive-user", "persistent": "bool", "includeSelf": "bool",
+    "drives": "drives",
+    "share": {"owner": "computer", "name": "segment", "path": "path", "guest": "false"}
+  },
+  "maintenance": {
+    "version": "v1",
+    "updates": {
+      "notifyBeforeDownload": "bool", "activeHoursLocal": "hours", "excludeQualityUpdateDrivers": "bool",
+      "featureDeferralDays": "0..365", "restart": "=approval", "defender": "=automatic"
+    },
+    "audit": {
+      "daily": "list", "weekly": "list", "afterBuildChange": "full|review", "monthly": "list", "quarterly": "list"
+    },
+    "enforce": "list", "review": "list",
+    "backup": {
+      "destination": "backupUNC|nasUNC", "dailyImage": "bool", "fileIntervalHours": "1..168",
+      "include": "list", "exclude": "list"
+    },
+    "report": {"local": "json|text", "homeAssistant": "bool", "discord": "bool", "attentionOnly": "bool", "deduplicate": "bool"}
+  },
+  "media": {
+    "version": "v1", "source": "=official Microsoft Windows 11", "manualDiskSelection": "true",
+    "payload": "segment", "localRoot": "path", "cacheMedia": "bool",
+    "verifyBeforePromotion": "true", "allowAutomaticGitPull": "false", "keepPrevious": "bool"
+  }
+}
