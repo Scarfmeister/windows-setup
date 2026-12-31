@@ -11,6 +11,10 @@ Rebuild a Windows 11 Pro PC from a USB drive. Keep its settings consistent betwe
 3. Review [the software inventory](config/applications.json) and the [machine profiles](profiles/). Copy [site.json](examples/site.json) to the ignored path `local/site.json` for private values. Keep secrets in the OS credential store.
 4. Start with milestone 1. The first PowerShell command should display the proposed configuration without changing the computer.
 
+## Planned profile editor
+
+Use the [profile editor plan](docs/profile-editor.md) to build a GUI for creating and copying profiles, selecting settings, and controlling app installation and startup independently. Review the effective configuration, save locally, commit selected files and push when ready. The editor depends on the read-only planner.
+
 ## Computer profiles
 
 | Profile | Purpose | Exceptions |
