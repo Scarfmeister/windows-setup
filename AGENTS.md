@@ -2,9 +2,9 @@
 
 Read README.md, ROADMAP.md and the affected JSON before editing. Use short technical sentences. Update documentation, examples and tests in the same change.
 
-## First implementation
+## Planner and editor
 
-Build the read-only plan in milestone 1. Keep the Windows bootstrap compatible with Windows PowerShell 5.1 until PowerShell 7 is available. Use native PowerShell modules and Pester tests. Keep Python optional for deployment. Never evaluate configuration as code.
+Keep Plan.ps1 read-only and compatible with Windows PowerShell 5.1 and PowerShell 7. Use native PowerShell modules and Pester tests. Keep Python optional for deployment. Never evaluate configuration as code. Reuse the planner for Qt previews and validation. Update planner/schema.json and docs/schema.md together. Preserve version 1 profiles until edited.
 
 ## Constraints
 
@@ -19,4 +19,4 @@ Build the read-only plan in milestone 1. Keep the Windows bootstrap compatible w
 
 ## Validation
 
-Run `python tests/check.py`. Add tests for each change. Report what was tested, what needs Windows and what remains unimplemented. Mark milestones complete only after their acceptance tests pass.
+Run `python tests/check.py` and the relevant Pester and Qt suites in docs/development.md. Add tests for each change. Use temporary checkouts and local remotes for all Git write tests. Report what was tested, what needs Windows and what remains unimplemented. Mark milestones complete only after their acceptance tests pass.

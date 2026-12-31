@@ -2,17 +2,17 @@
 
 ## 1. Read-only configuration plan
 
-- [ ] Implement `Plan.ps1 -Profile TheCommandScarf` with JSON and text output. Load config files, one named profile and optional local site values. Resolve application names once and flag duplicate functions. Support an offline fixture with no administrator rights.
-- [ ] Define schemas and Pester tests. Reject invalid profiles, conflicting letters and unknown fields. Missing site values block dependent actions only. Prove that planning changes no files, services or policies.
+- [x] Implement `Plan.ps1 -Profile TheCommandScarf` with JSON and text output. Load config files, one named profile and optional local site values. Resolve application names once and flag duplicate functions. Support an offline fixture with no administrator rights.
+- [x] Define schemas and Pester tests. Reject invalid profiles, conflicting letters and unknown fields. Missing site values block dependent actions only. Prove that planning changes no files, services or policies.
 
 ## 1A. Profile editor GUI
 
 Follow the [profile editor plan](docs/profile-editor.md). Start after milestone 1. Keep the planner usable without the GUI.
 
-- [ ] Define versioned per-PC setting overrides and test migration of the three existing profiles. Reuse the planner for validation and previews.
-- [ ] Build offline create, copy, edit, compare, save and reopen actions. Show inherited values and separate application installation from startup.
-- [ ] Add a file diff, selective commit and explicit push. Test unrelated staged work, offline operation, authentication failure and conflicting remote changes in disposable repositories.
-- [ ] Complete the acceptance tests in the plan. Document how to run the editor from a checkout and how to edit without Git.
+- [x] Define versioned per-PC setting overrides and test migration of the three existing profiles. Reuse the planner for validation and previews.
+- [x] Build offline create, copy, edit, compare, save and reopen actions. Show inherited values and separate application installation from startup.
+- [x] Add a file diff, selective commit and explicit push. Test unrelated staged work, offline operation, authentication failure and conflicting remote changes in disposable repositories.
+- [x] Complete the acceptance tests in the plan. Document how to run the editor from a checkout and how to edit without Git.
 
 ## 2. Inventory and safe changes
 

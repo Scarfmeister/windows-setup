@@ -2,18 +2,37 @@
 
 Rebuild a Windows 11 Pro PC from a USB drive. Keep its settings consistent between installations.
 
-**Status** — This repository contains configuration data, three Sandbox launch files and a read-only test. Deployment, repair, USB creation and monitoring are planned. No installer runs from this repository yet.
+**Status** — The planner reads desired configuration. The desktop editor saves profiles and supports explicit Git operations. Neither tool inspects or changes Windows. Deployment, repair, USB creation and monitoring remain planned.
 
 ## Start here
 
 1. Read [AGENTS.md](AGENTS.md) and [the roadmap](ROADMAP.md).
 2. Run `python tests/check.py` from the repository root with Python 3.10 or later. The test needs no external packages or administrator rights.
 3. Review [the software inventory](config/applications.json) and the [machine profiles](profiles/). Copy [site.json](examples/site.json) to the ignored path `local/site.json` for private values. Keep secrets in the OS credential store.
-4. Start with milestone 1. The first PowerShell command should display the proposed configuration without changing the computer.
+4. Run the planner as a standard user in the repository root. Windows PowerShell 5.1 and PowerShell 7 work without Python or Git.
 
-## Planned profile editor
+~~~powershell
+.\Plan.ps1 -ListProfiles
+.\Plan.ps1 -Profile TheCommandScarf
+.\Plan.ps1 -Profile TheDeskScarf
+.\Plan.ps1 -Profile TheMobileScarf
+.\Plan.ps1 -Profile TheCommandScarf -Format Json
+.\Plan.ps1 -Profile TheCommandScarf -Compare TheDeskScarf
+~~~
 
-Use the [profile editor plan](docs/profile-editor.md) to build a GUI for creating and copying profiles, selecting settings, and controlling app installation and startup independently. Review the effective configuration, save locally, commit selected files and push when ready. The editor depends on the read-only planner.
+Exit 0 means the request is valid. Check warnings and unresolved inputs separately. Exit 2 means a configuration or selection error. PowerShell invocation failures can return 1. Use `-Root <folder>` for an offline data copy. Use `-Format Json` on any command for structured output.
+
+## Desktop editor
+
+Use 64-bit Python 3.10–3.13. Set up the local environment once.
+
+~~~powershell
+python -m venv build\venv
+.\build\venv\Scripts\python.exe -m pip install -r requirements-editor.txt
+.\Editor.cmd
+~~~
+
+Double-click **Editor.cmd** on later runs. Use **Profile** to create, copy, import or rename. Use **Review** to compare. Save, commit and push separately. Git is optional. See the [editor guide](docs/profile-editor.md), [schema reference](docs/schema.md), [example override](examples/ReviewPC.json) and [development and testing notes](docs/development.md).
 
 ## Computer profiles
 
