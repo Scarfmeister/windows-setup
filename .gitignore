@@ -1,0 +1,17 @@
+/local/
+/build/
+/media/
+/reports/
+/logs/
+/cache/
+*.local.json
+*.iso
+*.wim
+*.esd
+*.swm
+*.vhd*
+*.key
+*.pem
+*.pfx
+.env*
+__pycache__/
