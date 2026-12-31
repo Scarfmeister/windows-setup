@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "editionTarget": "Windows 11 Pro",
+  "longPaths": true,
+  "contextMenu": "windows-default",
+  "pdfReader": "Firefox",
+  "fastStartup": false,
+  "fullHyperV": false,
+  "wsl": "on-demand",
+  "sandbox": {
+    "enabled": true,
+    "profiles": [
+      "Isolated",
+      "Internet",
+      "Development"
+    ]
+  },
+  "python": {
+    "installer": "Python Install Manager",
+    "runtime": "stable-x64",
+    "commands": [
+      "python",
+      "py"
+    ],
+    "verify": "same sys.executable outside virtual environments"
+  },
+  "powerToys": {
+    "enabled": [
+      "Mouse Without Borders",
+      "FancyZones",
+      "Always On Top",
+      "PowerRename",
+      "File Locksmith"
+    ],
+    "mouseWithoutBorders": {
+      "service": false,
+      "sameSubnetOnly": true,
+      "disableSwitchInFullscreen": true,
+      "shareClipboard": true,
+      "transferFiles": false
+    }
+  },
+  "removeAfterReview": [
+    "Clipchamp",
+    "Solitaire",
+    "Copilot",
+    "News",
+    "Weather",
+    "consumer Teams",
+    "Microsoft To Do",
+    "new Outlook"
+  ],
+  "disable": [
+    "advertising ID",
+    "suggestions",
+    "widgets",
+    "optional diagnostics",
+    "background game capture"
+  ],
+  "protect": [
+    "Defender",
+    "Firewall",
+    "Windows Update",
+    "WinRE",
+    "Store",
+    "App Installer",
+    "WebView2",
+    "gaming dependencies",
+    "audio",
+    "USB",
+    "Bluetooth",
+    "security updates"
+  ],
+  "services": {
+    "default": "preserve",
+    "unknownStartup": "review",
+    "disable": []
+  }
+}

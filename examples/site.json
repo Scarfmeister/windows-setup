@@ -1,0 +1,10 @@
+{
+  "backupUNC": null,
+  "commandUNC": "\\\\TheCommandScarf\\Shared",
+  "nasUNC": null,
+  "trustedCidrs": [],
+  "sshUsers": [],
+  "rdpUsers": [],
+  "shareUsers": [],
+  "storageVolumeId": null
+}

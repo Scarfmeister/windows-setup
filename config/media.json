@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "source": "official Microsoft Windows 11",
+  "manualDiskSelection": true,
+  "payload": "Windows-Setup",
+  "localRoot": "C:\\ProgramData\\Windows-Setup",
+  "cacheMedia": true,
+  "verifyBeforePromotion": true,
+  "allowAutomaticGitPull": false,
+  "keepPrevious": true
+}

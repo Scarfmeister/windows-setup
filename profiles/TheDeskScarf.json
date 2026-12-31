@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "TheDeskScarf",
+  "add": [
+    "OBS Studio",
+    "Pear Desktop",
+    "Elgato 4K Capture Utility"
+  ],
+  "exclude": [],
+  "loginOverrides": {},
+  "hostShare": false,
+  "sshServer": false,
+  "rdpHost": false,
+  "storage": null,
+  "localLlm": false
+}

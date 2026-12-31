@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "name": "TheCommandScarf",
+  "add": [
+    "Steam",
+    "SteamVR",
+    "HD2 Arsenal",
+    "Stream Deck",
+    "Rode Central",
+    "OrcaSlicer",
+    "PrusaSlicer",
+    "KiCad",
+    "Blender",
+    "GIMP",
+    "Krita",
+    "Inkscape",
+    "LatencyMon",
+    "CapFrameX"
+  ],
+  "exclude": [],
+  "loginOverrides": {},
+  "hostShare": true,
+  "sshServer": true,
+  "rdpHost": true,
+  "storage": {
+    "letter": "S",
+    "label": "Storage",
+    "folders": [
+      "Games",
+      "Files",
+      "Shared"
+    ],
+    "format": false
+  },
+  "localLlm": false
+}

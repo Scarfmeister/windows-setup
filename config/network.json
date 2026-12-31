@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "sshClient": true,
+  "rdpClient": true,
+  "hostScope": "private-trusted-only",
+  "sshKeysOnly": true,
+  "rdpNla": true,
+  "inboundStartup": "automatic-when-enabled",
+  "driveContext": "interactive-user",
+  "persistent": true,
+  "includeSelf": true,
+  "drives": {
+    "B": "backupUNC",
+    "L": "commandUNC",
+    "N": "nasUNC"
+  },
+  "share": {
+    "owner": "TheCommandScarf",
+    "name": "Shared",
+    "path": "S:\\Shared",
+    "guest": false
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "updates": {
+    "notifyBeforeDownload": true,
+    "activeHoursLocal": [
+      10,
+      4
+    ],
+    "excludeQualityUpdateDrivers": true,
+    "featureDeferralDays": 90,
+    "restart": "approval",
+    "defender": "automatic"
+  },
+  "audit": {
+    "daily": [
+      "OneDrive policy",
+      "folder redirection",
+      "startup",
+      "security health",
+      "backup status"
+    ],
+    "weekly": [
+      "updates",
+      "portable tools",
+      "services",
+      "tasks",
+      "applications"
+    ],
+    "afterBuildChange": "full",
+    "monthly": [
+      "performance"
+    ],
+    "quarterly": [
+      "restore test"
+    ]
+  },
+  "enforce": [
+    "prevent OneDrive storage",
+    "disable advertising",
+    "disable widgets",
+    "update preferences"
+  ],
+  "review": [
+    "OneDrive reinstallation",
+    "new services",
+    "new startup entries",
+    "drivers",
+    "default apps"
+  ],
+  "backup": {
+    "destination": "backupUNC",
+    "dailyImage": true,
+    "fileIntervalHours": 2,
+    "include": [
+      "profiles",
+      "documents",
+      "game saves",
+      "mods",
+      "projects",
+      "settings"
+    ],
+    "exclude": [
+      "reinstallable games",
+      "caches"
+    ]
+  },
+  "report": {
+    "local": "json",
+    "homeAssistant": false,
+    "discord": false,
+    "attentionOnly": true,
+    "deduplicate": true
+  }
+}

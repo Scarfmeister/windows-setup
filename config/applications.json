@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "apps": {
+    "Firefox": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "Discord": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "PowerToys": {
+      "method": "winget",
+      "core": true,
+      "login": true
+    },
+    "KDE Connect": {
+      "method": "winget",
+      "core": true,
+      "login": true
+    },
+    "7-Zip": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "Everything": {
+      "method": "winget",
+      "core": true,
+      "login": true
+    },
+    "LibreOffice": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "VLC": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "Windows Terminal": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "PowerShell 7": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "Git": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "GitHub CLI": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "VS Code": {
+      "method": "winget",
+      "core": true,
+      "login": false
+    },
+    "Steam": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "OrcaSlicer": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "KiCad": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "Blender": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "GIMP": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "Krita": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "Inkscape": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "OBS Studio": {
+      "method": "winget",
+      "core": false,
+      "login": false
+    },
+    "Python Install Manager": {
+      "method": "vendor",
+      "core": true,
+      "login": false
+    },
+    "Codex": {
+      "method": "vendor",
+      "core": true,
+      "login": false
+    },
+    "Stream Deck": {
+      "method": "vendor",
+      "core": false,
+      "login": true
+    },
+    "Rode Central": {
+      "method": "vendor",
+      "core": false,
+      "login": false
+    },
+    "HD2 Arsenal": {
+      "method": "vendor",
+      "core": false,
+      "login": false
+    },
+    "Pear Desktop": {
+      "method": "vendor",
+      "core": false,
+      "login": false
+    },
+    "Veeam Agent": {
+      "method": "vendor",
+      "core": true,
+      "login": false
+    },
+    "LatencyMon": {
+      "method": "vendor",
+      "core": false,
+      "login": false
+    },
+    "CapFrameX": {
+      "method": "vendor",
+      "core": false,
+      "login": false
+    },
+    "Elgato 4K Capture Utility": {
+      "method": "vendor",
+      "core": false,
+      "login": false
+    },
+    "SteamVR": {
+      "method": "steam",
+      "core": false,
+      "login": false
+    },
+    "FFmpeg": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "uv": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "PrusaSlicer": {
+      "method": "portable",
+      "core": false,
+      "login": false
+    },
+    "HWiNFO": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "CPU-Z": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "GPU-Z": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "CrystalDiskInfo": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "CrystalDiskMark": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "Sysinternals Suite": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    },
+    "Restic": {
+      "method": "portable",
+      "core": true,
+      "login": false
+    }
+  },
+  "explicitUninstall": []
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "TheMobileScarf",
+  "add": [],
+  "exclude": [],
+  "loginOverrides": {},
+  "hostShare": false,
+  "sshServer": false,
+  "rdpHost": false,
+  "storage": null,
+  "localLlm": false
+}
