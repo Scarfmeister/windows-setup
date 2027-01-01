@@ -1,62 +1,50 @@
 # Computer profile editor
 
-**Status** — Implemented for [milestone 1A](../ROADMAP.md). The editor changes configuration files only. It never applies settings to the running PC or starts a deployment.
+The editor changes configuration files and performs explicit Git operations. No Windows changes or deployment run here. Follow [setup](../README.md) and launch Editor.cmd. Use Ctrl+O to select a trusted setup folder with config, profiles and sandbox. A plain folder works offline.
 
-## Running the editor
+## Default and computers
 
-Follow [setup](../README.md) once. Run Editor.cmd from the checkout. Open a trusted data folder with Ctrl+O. Provide config, sandbox and profiles directories. The editor works offline. A plain folder supports local edits, comparison and export. Git actions require a checkout.
+Default is first in the selector. It is a shared template backed by the five config files. It has no parent, deployment identity, private fields or machine roles. A computer retains its own name, storage layout, local model role and host settings. Switching keeps all drafts in memory. A warning protects drafts when closing or replacing the workspace.
 
-Use Alt+1 through Alt+7 for the sidebar. Ctrl+F focuses section search. Select rows with Ctrl or Shift. Choose Install or Startup, choose Inherit, Yes or No, then click Set selected. Use Reset startup to clear a stale override even when startup is unavailable. Double-click a setting or press Enter. Edit lists one item per line. Use the storage form for the existing volume and drive selectors for site references. Hover over clipped cells to see the full value. Drag column borders or headings to resize or move them.
+| Checkbox | Computer | Default |
+| --- | --- | --- |
+| Partial | Follow Default, including future changes | Unavailable |
+| Checked | Explicit Yes | Shared Yes |
+| Empty | Explicit No | Shared No |
 
-Use Ctrl+Z and Ctrl+Y for draft history. Ctrl+S opens a save review. F5 reopens the saved file after confirmation. Use F2 for a pending rename. Referenced share owners require coordinated edits. Duplicate and Save as clear machine storage, share overrides and inbound roles. Save as proceeds directly to review when valid. Ctrl+I imports a uniquely named profile. Ctrl+E exports the plan to a new file. Plans are separate from editable profiles.
+Click a checkbox or press Space. The Choice, Effective, Default and Source columns distinguish a matching explicit override from a shared choice. Fixed policies cannot be toggled. Machine-only fields have no shared parent. Double-click other values or press Enter. Edit lists one entry per line, update hours with two number controls, and mappings and volumes with labeled forms.
 
-Review shows unresolved site dependencies separately from errors. Activate a message to jump to the relevant section when available. Use Compare to see per-setting differences. Refresh preview after shared input changes. New saves use two-space UTF-8 JSON. Existing CRLF files retain their line ending. Review any formatting changes before saving.
+Use **Overrides only** to find all explicit settings. **Different from Default** compares effective values. Select multiple Boolean settings for bulk changes. **Use default** resets selected choices. **Reset section** and **Reset all** require confirmation and preserve machine fields. **Go to Default** keeps the current draft. **Promote** copies selected effective choices into Default and leaves the original overrides explicit. For apps, choose Install or Startup in the bulk selector before promotion.
 
-## Main workflow
+Ctrl+N creates a computer. Ctrl+D duplicates. Ctrl+Shift+S saves a copy under a new name. Copies clear storage, share overrides and inbound roles. F2 prepares a rename. Resolve share ownership and private computer files separately before renaming. F5 reopens the active draft. Ctrl+I imports a uniquely named profile. Ctrl+E exports the public plan. Ctrl+Z and Ctrl+Y apply to the active computer or Default history. Private edits have separate local forms.
 
-1. Open a local setup folder. List profiles from the profiles directory. Offer **New from core**, **Duplicate** and direct editing. A new profile inherits shared defaults. A copy requires a unique computer name. Clear machine-specific storage IDs and require review of inbound access and share ownership.
-2. Edit a profile. Show its name, unsaved changes and validation status at all times. Include search, filters for overrides and a **Reset to inherited** action. Warn before discarding edits.
-3. Select **Review**. Show the effective configuration and changes from the saved profile. Compare with another PC to identify different startup choices or duplicate tools. Distinguish desired configuration from observed machine state.
-4. Select **Save** to write locally. **Commit** records selected saved changes in local Git history. **Push** sends reviewed commits to the selected remote branch. Each action works independently of the next.
+## Applications and inventory
 
-## Editor layout
+On a computer, **Install** and **Startup** are independent. Yes adds a stable ID, No excludes it, and Default removes both overrides. Startup choices set or clear loginOverrides. An excluded app has no effective login action. Reset startup clears stale choices. Login does not control services. Select several rows and use Set selected for bulk changes.
 
-| Area | Controls |
-| --- | --- |
-| Profiles | Create, copy, select, compare and reopen. Show the active folder and branch. |
-| Applications | One searchable inventory. Show app name, installation method, install choice, start at sign-in choice, effective values and source. Filter by installed plan, startup, changed or conflicting entries. |
-| Windows | Long paths, context menu, PDF reader, privacy, optional features, Sandbox and PowerToys. Explain dependencies and restart requirements. |
-| Network and storage | SSH and RDP clients and hosts, share ownership, storage letter and B/L/N mappings. Show missing private inputs without exposing their values. |
-| Maintenance | Update preferences, active hours, backups, check intervals, enforcement and notification preferences. |
-| Review | Effective changes by setting, validation errors with links to controls, exact file diff and Git status. |
+On Default, use **Add** or **Duplicate**. Supply a unique stable ID and optionally a display name. Choose the candidate installation method, startup capability and shared preferences. Add a description, package ID, update method, HTTPS website, overlap label or required IDs where known. Select **Edit** to update an existing record. Its stable ID stays fixed. Type a category to add it or use **Categories** to rename or combine labels. Categories affect organization only. Keep [application help](help-resources.md) synchronized with IDs.
 
-## Application example
+Use **Remove** only to retire a shared inventory record. Review and clear dependent profile and inventory references explicitly first. Review impact before saving. Excluding an application changes one computer's desired selection. Removing a record changes availability across computers. Neither operation uninstalls software.
 
-To install Discord without launching it at sign-in on TheCommandScarf, leave installation at **Inherit** with Selected set to Yes and set startup to **No**. On TheDeskScarf, choose **Yes** for startup. Neither action changes the shared inventory.
+Use Ctrl+F to search the current table. Alt+1 through Alt+9 navigate the sidebar. Click a column header to sort. Group creates collapsible category headers. Turn grouping off to sort across categories. Use Ctrl+L or Toggle row for individual expansion. Choose Compact, Comfortable or Expanded and drag column borders as needed. Theme, density and grouping are saved locally when closing.
 
-| Control | Inherit | Yes | No |
-| --- | --- | --- | --- |
-| Install | Remove from both add and exclude | Add to add and clear exclude | Add to exclude and clear add |
-| Start at sign-in | Remove loginOverrides entry | Set entry to true | Set entry to false |
+## Review and save
 
-When an app is excluded, disable startup controls and flag incompatible overrides for resolution. Exclusion never requests an uninstall. Keep required services separate from user startup. Flag unsupported startup controls. Show an explicit override even when it equals today's default.
+Use Review to inspect public diffs, validation, explicit choices and resolved settings. Compare includes Default and other computer drafts. Use **Impact** to preview shared changes against saved computer files. The table includes old and proposed effective values, overrides and shared metadata. Effective changes only hides masked or metadata-only rows. Save all evaluates the proposed computer drafts together with the new shared values.
 
-## Data and implementation
+Ctrl+S saves the current public scope. **Save Default** includes shared settings and inventory. **Save inventory** isolates the catalog. **Save profile** writes one computer. **Save private** writes pending site and computer inputs. **Save all** includes all drafts. Use it for dependent changes. Individual saves validate against the other saved files. Operations check for external changes and block invalid combinations. Files use two-space UTF-8 JSON and preserve existing CRLF endings. Shared-only saves leave computer files untouched.
 
-- Use the milestone 1 planner and schemas for all defaults, dependencies and validation. Keep the UI separate from Windows-specific operations. See [framework and testing notes](development.md).
-- Read existing version 1 profiles without rewriting them. Before adding new settings, define a versioned, allowlisted settings override object. Missing keys inherit shared values. Preserve explicit false and zero values. Show a migration diff before saving. Open unsupported versions read-only.
-- Keep shared defaults read-only in the first release. A later shared editor must show all affected computers before save. Never copy local site data into a tracked profile.
-- Validate the profile name and restrict output to a file within profiles. Block collisions regardless of case. Check for external edits before saving. Write a temporary file, validate it, then replace atomically. Preserve the original on failure. Avoid changes to unrelated keys or formatting.
-- Run on demand as a standard user. Require no background service. Support local save and preview without a network or Git checkout. Explain disabled Git actions on USB or cached copies.
+See [private inputs and readiness](private-configuration.md) for deferred fields and checklist export.
 
 ## Git controls
 
-- Show the repository, current branch, remote destination and changed paths. Use the installed Git client and its credential helper. Keep tokens out of files, logs and displayed URLs.
-- Commit only selected, reviewed profile paths with a user-editable message. Preserve unrelated staged and unstaged changes. Block conflicts and partially staged target files. Never stage the whole working tree.
-- Show every outgoing commit and its changed paths before push, including earlier local commits. Block unexpected private files. Require an explicit destination and confirmation. Never force-push, auto-merge, discard work or silently publish on save.
-- Keep the local commit on network or authentication failure. Offer retry. If the remote has advanced, explain how to reconcile in Git and refresh the preview.
+Refresh reads local status. The sidebar uses locally cached remote references. Select saved public paths, including both sides of a rename. Review commit validates the selected configuration over HEAD and shows the diff. Enter a message and confirm Commit locally. Resolve conflicts or partial staging outside the editor. Unrelated staged and unstaged files remain untouched.
 
-Use Refresh to read local status. Check saved profile paths, including both sides of a rename. Enter a message and choose Review commit. Confirm Commit locally only after reviewing the patch. Choose the remote and destination branch. Review outgoing contacts the selected destination. Confirm Push listed commits only after checking all outgoing paths. A rejected push retains local work. Reconcile outside the editor and refresh. History containing other file types is blocked. The Git client may use its normal credential helper during remote operations.
+Choose the destination and branch. Review outgoing checks published history and lists each outgoing commit and changed path. Confirm Push listed commits separately. No automatic merge, force or discard occurs. A failed push retains local history. Reconcile upstream changes externally and refresh before retrying. Git handles its own authentication. The editor permits computer profiles, the five shared JSON files and the eight approved en-US help files. Use separate review for code, media and other paths.
+
+## Milestone 1B verification
+
+The automated suite exercises two-state and three-state choices, explicit matching overrides, category grouping, 300 wrapped rows, private exclusion, prompt and reference redaction, readiness states, transactional rollback, Git path selection and saved defaults. See [development](development.md) for the commands and synthetic native screenshot walkthrough.
 
 ## Acceptance tests
 

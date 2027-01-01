@@ -16,10 +16,10 @@ Follow the [profile editor plan](docs/profile-editor.md). Start after milestone 
 
 ## 1B. Profile editor usability and configuration management
 
-- [ ] Unify shared configuration under Default. Preserve explicit choices and review every affected computer before saving.
-- [ ] Edit Boolean choices directly. Support categories, inventory editing, section resets, promotion, expansion and persistent layout preferences.
-- [ ] Add editable help resources, coverage reporting, private local configuration and sanitized readiness checklists.
-- [ ] Verify local transactions, selective Git publication, redaction, legacy compatibility and desktop usability against disposable data.
+- [x] Unify shared configuration under Default. Preserve explicit choices and review every affected computer before saving.
+- [x] Edit Boolean choices directly. Support categories, inventory editing, section resets, promotion, expansion and persistent layout preferences.
+- [x] Add editable help resources, coverage reporting, private local configuration and sanitized readiness checklists.
+- [x] Verify local transactions, selective Git publication, redaction, legacy compatibility and desktop usability against disposable data.
 
 ## 2. Inventory and safe changes
 
@@ -30,7 +30,7 @@ Follow the [profile editor plan](docs/profile-editor.md). Start after milestone 
 ## 3. Applications and machine access
 
 - [ ] Verify WinGet IDs, vendor signatures, portable checksums and update channels. Wait for App Installer registration. Install Python Install Manager and one stable x64 runtime. Compare normalized sys.executable from python and py in new PowerShell and cmd sessions. Resolve conflicting aliases without breaking virtual environments.
-- [ ] Verify paths over 260 characters in supported applications. Test Sandbox isolation, KDE Connect phone transfers and fullscreen mouse switching. Check capture, Index VR, RØDECaster audio latency and OBS channel isolation.
+- [ ] Verify paths over 260 characters in supported applications. Test Sandbox isolation, KDE Connect phone transfers and fullscreen mouse switching. Check capture, Index VR, RÃ˜DECaster audio latency and OBS channel isolation.
 - [ ] Validate S: by volume ID. Create only the intended authenticated share. Scope SSH, RDP with NLA and SMB to approved private peers. Verify inbound SSH and RDP after reboot before local login. Test outbound clients and B/L/N on all PCs, including self-mapping and NAS outages.
 
 ## 4. USB deployment and recovery

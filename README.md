@@ -2,7 +2,7 @@
 
 Rebuild a Windows 11 Pro PC from a USB drive. Keep its settings consistent between installations.
 
-**Status** — The planner reads desired configuration. The desktop editor saves profiles and supports explicit Git operations. Neither tool inspects or changes Windows. Deployment, repair, USB creation and monitoring remain planned.
+**Status** — The planner reads desired configuration. The desktop editor manages Default, computer profiles, private inputs, readiness and reviewed Git operations. Neither tool inspects or changes Windows. Deployment, repair, USB creation and monitoring remain planned.
 
 ## Start here
 
@@ -33,6 +33,14 @@ python -m venv build\venv
 ~~~
 
 Double-click **Editor.cmd** on later runs. Use **Profile** to create, copy, import or rename. Use **Review** to compare. Save, commit and push separately. Git is optional. See the [editor guide](docs/profile-editor.md), [schema reference](docs/schema.md), [example override](examples/ReviewPC.json) and [development and testing notes](docs/development.md).
+
+### Milestone 1B
+
+Choose **Default** at the top of the profile selector to edit shared preferences and manage the inventory. Switch to a computer to set explicit choices. Click a checkbox or press Space. A partial check uses Default. The table shows the resulting value. Switching keeps drafts open.
+
+Use **Impact** to see affected computers. **Save Default**, **Save inventory**, **Save profile**, **Save private** and **Save all** are local operations. Review and publish approved public files separately on the Git page.
+
+Use [Private and Readiness](docs/private-configuration.md) to separate installation inputs from public configuration. Readiness describes configuration completeness only. Run `python -m editor.help` for the [help coverage report](docs/help-resources.md).
 
 ## Computer profiles
 

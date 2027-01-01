@@ -6,6 +6,8 @@ Read README.md, ROADMAP.md and the affected JSON before editing. Use short techn
 
 Keep Plan.ps1 read-only and compatible with Windows PowerShell 5.1 and PowerShell 7. Use native PowerShell modules and Pester tests. Keep Python optional for deployment. Never evaluate configuration as code. Reuse the planner for Qt previews and validation. Update planner/schema.json and docs/schema.md together. Preserve version 1 profiles until edited.
 
+Default is the editor view of the existing shared files. Never create profiles/Default.json. Use the planner for impact and readiness. Review all computer plans before saving shared changes. Keep private fields out of public output and Git. Use synthetic screenshots. Update resources/help/en-US alongside inventory, setting and control changes. Run python -m editor.help.
+
 ## Constraints
 
 - Resolve profiles deterministically. Reject unknown keys, missing references, duplicate IDs and ambiguous targets. Keep one application inventory. Never infer an uninstall.

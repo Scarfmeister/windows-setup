@@ -37,8 +37,16 @@ For manual acceptance, open a disposable copy of config, profiles and sandbox. E
 - Invalid input. Follow Review messages. Undo an invalid draft if no effective preview is available. For a malformed file, fix the JSON externally and reopen. A missing local site file is normal.
 - Stale save. Reopen after external profile edits or save a copy. Use Refresh preview for changed shared defaults. Avoid concurrent writers during replacement. A rename creates the destination before removing the old file. A crash can leave both names.
 - Git unavailable. Local editing works without metadata. Open the checkout root to enable Git. Configure an author identity separately if local commits fail. Check the installed credential helper outside the editor. Refresh after reconciling changes manually. Review outgoing again to retry.
-- Publishing is restricted to profile-only outgoing history. A development branch with code changes must go through separate code review. Never use the editor to publish deployment media or private data.
+- Publishing is restricted to profiles, the approved shared configuration files and the en-US help allowlist. A development branch with code changes must go through separate code review. Never use the editor to publish deployment media or private data.
 
-## Next work
+## Shared editor validation
 
-Keep shared inventory changes separate until the editor can preview every affected computer. Before milestone 2, verify native display scaling, establish disposable VM baselines, define observed-state and redaction contracts, and test idempotence and recovery. Keep Windows inspection, application and verification outside the planner.
+Run python -m editor.help for coverage. Use the virtual environment Python to run tests/capture_editor.py for a native Windows session with temporary synthetic computers. Images go to build/milestone-1b. No production private inputs are used.
+
+The editor passes structured batches through Plan.ps1 -Workspace. Each request uses the same Resolve-Plan routine as the CLI. Only the template skips machine roles. The Python workspace stores separate drafts, builds review diffs and compares planner results. Private inputs stay in memory until a local save. Public Git selection validation uses committed content plus the selected files. No unselected working change can satisfy a required reference.
+
+The transaction verifies file baselines, writes temporary files and replaces each destination atomically. A reported write failure triggers reverse-order restoration if destinations are still unchanged. This is process-level rollback. Sudden power loss or competing writers can require manual recovery. Check the working tree before retrying and keep separate protected backups of private inputs.
+
+### Before deployment
+
+Before milestone 2, check mixed-monitor scaling, establish disposable VM baselines, define observed-state and redaction contracts, and test idempotence and recovery. Keep Windows inspection, application and verification outside the planner.

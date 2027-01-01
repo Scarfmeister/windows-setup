@@ -16,6 +16,12 @@ Use UTF-8 JSON objects. Keep keys and inventory references in their exact spelli
 | profiles/NAME.json | 1 or 2. File stem must match name. Use 1–15 ASCII letters, digits and interior hyphens. Avoid device names and all-numeric names. |
 | local/site.json | Optional, unversioned private inputs. Use a subset of [the example](../examples/site.json). Never track it. |
 
+## Default and local layers
+
+Default maps to the existing shared files. The name is reserved case-insensitively. There is no Default.json and no template deployment target. The planner exposes template resolution only through the editor batch interface. Existing profile versions keep their semantics. UI Default corresponds to the legacy Inherit choice in the machine-readable application contract. An explicit choice equal to today's default remains explicit.
+
+Optional [private data](private-configuration.md) uses local/site.json followed by local/computers/NAME.json. Both follow the partial site rule. The optional prompt list names deferred fields. backupCredential accepts a reference only. No passwords or keys are legal fields. Preferences are outside the planner.
+
 ## Profile contract
 
 Version 1 requires version, name, add, exclude, loginOverrides, hostShare, sshServer, rdpHost, storage and localLlm. The hostShare, sshServer, rdpHost and localLlm flags are Booleans. Storage is null for no managed volume, or a complete object with letter, label, folders and format set to false. A volume ID belongs only in local site data. These machine fields are explicit. New roles start off.
@@ -26,7 +32,7 @@ Opening a v1 file leaves it intact. Editing a shared setting upgrades the draft 
 
 ## Applications
 
-Each record requires core, login and method. Methods are winget, vendor, portable and steam. Optional fields are description, package, update, function, requires, startupSupported and settings. Function groups potential overlaps for review only. Requires names direct dependencies without selecting them. Settings can link the PowerToys module list to its application. IDs, package references and installation methods need verification before future deployment.
+Each record requires core, login and method. Methods are winget, vendor, portable and steam. Optional fields are displayName, category, website, description, package, update, function, requires, startupSupported and settings. Existing keys stay stable. IDs begin with a letter or number, use at most 96 characters and may also contain interior spaces, dots, underscores, plus, hash, parentheses and hyphens. A missing display name falls back to the ID. Missing category uses Other. Category has no effect on selection. Websites are HTTPS without credentials, query or fragment. Descriptions may span lines. All additions are compatible with the existing version 1 inventory. No computer migration is required. Function groups potential overlaps for review only. Requires names direct dependencies without selecting them. Settings can link the PowerToys module list to its application. IDs, package references and installation methods need verification before future deployment.
 
 Start from core. Include add and subtract exclude. An ID in both lists is invalid. The planner emits each inventory entry once in file order. A missing override inherits login. An explicit Boolean overrides it even if equal to today's default. Unsupported or unselected applications have no effective login action. Clear incompatible overrides. Exclusion is never removal. The separate explicitUninstall list is review-only. No services are controlled by application login.
 
@@ -41,4 +47,4 @@ Start from core. Include add and subtract exclude. An ID in both lists is invali
 
 ## Output
 
-The JSON plan contains profile, version, machine, settings, overrides, applications, selected, excluded, removalReview, overlaps, futureAdministrator, possibleRestart, errors, warnings and unresolved. Each application includes its stored choices and effective selected and login Booleans. Comparison adds compare and differences with path, from and to. List mode returns profiles and diagnostics. Schema errors can return diagnostics alone. Reboot and administrator information describes future requirements only. Static validation cannot establish host readiness, package provenance or access.
+The JSON plan contains profile, version, machine, settings, overrides, applications, selected, excluded, removalReview, overlaps, futureAdministrator, possibleRestart, errors, warnings unresolved and readiness. Readiness contains status, remaining and sanitized requirement items. Each application includes its stored choices and effective selected and login Booleans. Comparison adds compare and differences with path, from and to. List mode returns profiles and diagnostics. Schema errors can return diagnostics alone. Reboot and administrator information describes future requirements only. Static validation cannot establish host readiness, package provenance or access.
