@@ -1,7 +1,7 @@
 """Dense Qt tables and schema-driven value controls."""
 import json
 import string
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal, QTimer, QItemSelectionModel
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTableWidget,
@@ -11,34 +11,7 @@ from PySide6.QtWidgets import (
 from .model import ROOT, read
 
 SCHEMA = read(ROOT / "planner/schema.json")
-HELP = {
-    "windows.longPaths": "Allow long paths for compatible programs. Test legacy applications.",
-    "windows.contextMenu": "File Explorer context menu style. Leave the Windows default to preserve current behavior.",
-    "windows.pdfReader": "Enter an exact selected inventory ID. Default app associations need user review.",
-    "windows.sandbox": "Needs virtualization and may require restart. Development shares writable host files.",
-    "windows.python": "Installer must be selected. Verify both commands outside virtual environments.",
-    "windows.powerToys": "Select PowerToys to use modules. Clipboard and file sharing cross computers.",
-    "windows.disable": "Privacy and background preferences. Each entry needs a supported policy.",
-    "windows.removeAfterReview": "Review candidates only. Verify backups before removing software.",
-    "windows.protect": "Keep the shared protections. Preserve security, servicing and driver dependencies.",
-    "windows.services": "Preserve services. Login choices are separate. Generic disable lists are forbidden.",
-    "windows": "Windows preference. Machine policies and optional features may require elevation and restart.",
-    "network.drives": "Replace the complete mapping. Use each letter once. Actual UNC paths stay private.",
-    "network.share": "Owner must host the share on matching storage. Keep private users outside profiles.",
-    "network": "Use trusted private networks and named users only. Test keys and alternate access first.",
-    "machine.storage": "Select an existing volume. Verify its private ID before future use. Formatting is always off.",
-    "machine": "Machine role. Inbound access needs explicit trusted networks and users in local/site.json.",
-    "maintenance.backup": "Use a private UNC reference. Test recovery separately. No drive mappings for tasks.",
-    "maintenance.updates.activeHoursLocal": "Local start and end hours, 0–23. Overnight ranges are allowed.",
-    "maintenance.updates": "Update preferences may need machine policy. Restart requires approval.",
-    "maintenance.report": "Future notifications. Keep tokens and private report destinations out of profiles.",
-    "maintenance": "Planned audit or maintenance preference. No tasks run here.",
-    "media": "Future setup media preference. Use a protected local path and keep manual disk selection.",
-}
-
-
-def hint(path: str) -> str:
-    return next((text for prefix, text in HELP.items() if path.startswith(prefix)), "")
+from .help import hint, entry, details
 
 
 def layout(row=False):
@@ -60,7 +33,8 @@ def button(label, action, shortcut=None):
     b.clicked.connect(lambda: action())
     if shortcut:
         b.setShortcut(shortcut)
-        b.setToolTip(shortcut)
+    tip = entry("interface", label.rstrip("…")).get("tooltip", "")
+    b.setToolTip("  ".join(filter(None, [tip, shortcut])))
     return b
 
 
@@ -114,7 +88,11 @@ def lookup(obj, path):
     return obj
 
 
+
 class Grid(QTableWidget):
+    """Native item checks keep even large inventories free of per-cell widgets."""
+    changed = Signal(str, int, object)
+
     def __init__(self, headers, widths):
         super().__init__(0, len(headers))
         self.setHorizontalHeaderLabels(headers)
@@ -123,33 +101,146 @@ class Grid(QTableWidget):
         self.setSelectionMode(self.SelectionMode.ExtendedSelection)
         self.setAlternatingRowColors(True)
         self.setShowGrid(False)
-        self.setWordWrap(False)
+        self.setWordWrap(True)
         self.verticalHeader().hide()
-        self.verticalHeader().setDefaultSectionSize(31)
+        self.verticalHeader().setDefaultSectionSize(32)
         self.horizontalHeader().setStretchLastSection(True)
         self.horizontalHeader().setSectionsMovable(True)
         self.setHorizontalScrollMode(self.ScrollMode.ScrollPerPixel)
+        self.density = "Compact"
+        self.expanded = set()
+        self.collapsed = set()
+        self.groups = {}
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self.heights)
         for i, width in enumerate(widths):
             self.setColumnWidth(i, width)
         self.sortItems(0)
         self.setSortingEnabled(True)
+        self.horizontalHeader().sectionResized.connect(lambda: self.timer.start(120))
+        self.horizontalHeader().sortIndicatorChanged.connect(lambda: self.timer.start(0))
+        self.itemChanged.connect(self.check_changed)
+        self.cellClicked.connect(self.group_click)
+        self.setToolTip("Space changes a checkbox. Ctrl+Space expands a row. Enter opens a section.")
+
+    def key(self, row):
+        item = self.item(row, 0)
+        return item.data(Qt.UserRole) if item else None
 
     def selected(self):
-        return [index.data() for index in self.selectionModel().selectedRows()]
+        return [self.key(i.row()) for i in self.selectionModel().selectedRows() if self.key(i.row())]
 
-    def fill(self, rows):
+    def fill(self, rows, *, keys=None, checks=None, sections=None, tips=None):
         selected = set(self.selected())
+        current, col = self.key(self.currentRow()), self.currentColumn()
+        v, h = self.verticalScrollBar().value(), self.horizontalScrollBar().value()
+        self.setUpdatesEnabled(False)
+        self.blockSignals(True)
         self.setSortingEnabled(False)
+        self.clearSpans()
         self.setRowCount(0)
-        for i, values in enumerate(rows):
-            self.insertRow(i)
+        self.groups.clear()
+        previous = None
+        self.setRowCount(len(rows) + (len(set(sections)) if sections else 0))
+        i = 0
+        for index, values in enumerate(rows):
+            if sections and sections[index] != previous:
+                previous = sections[index]
+                self.groups[i] = previous
+                item = QTableWidgetItem()
+                item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
+                font = item.font()
+                font.setBold(True)
+                item.setFont(font)
+                self.setItem(i, 0, item)
+                self.setSpan(i, 0, 1, len(values))
+                i += 1
+            key = keys[index] if keys else values[0]
             for j, value in enumerate(values):
                 cell = QTableWidgetItem(str(value))
-                cell.setToolTip(str(value))
+                cell.setToolTip((tips or {}).get((key, j), str(value)))
+                cell.setData(Qt.UserRole, key)
+                if (key, j) in (checks or {}):
+                    state, tri, enabled = checks[key, j]
+                    flags = cell.flags() | Qt.ItemIsUserCheckable
+                    if tri:
+                        flags |= Qt.ItemIsUserTristate
+                    if not enabled:
+                        flags &= ~Qt.ItemIsUserCheckable
+                    cell.setFlags(flags)
+                    cell.setCheckState(Qt.PartiallyChecked if state is None else
+                                       Qt.Checked if state else Qt.Unchecked)
+                    label = f"{values[0]} {self.horizontalHeaderItem(j).text()} {value}"
+                    cell.setData(Qt.AccessibleTextRole, label)
+                    cell.setToolTip(label + "\nSpace or click to change." if enabled else label + "\nUnavailable")
                 self.setItem(i, j, cell)
-                if values[0] in selected:
-                    cell.setSelected(True)
-        self.setSortingEnabled(True)
+            i += 1
+        self.setSortingEnabled(not sections)
+        for i in range(self.rowCount()):
+            key = self.key(i)
+            if current and key == current:
+                self.setCurrentCell(i, max(0, col), QItemSelectionModel.NoUpdate)
+            if key in selected:
+                for j in range(self.columnCount()):
+                    self.item(i, j).setSelected(True)
+        self.heights()
+        self.verticalScrollBar().setValue(v)
+        self.horizontalScrollBar().setValue(h)
+        self.blockSignals(False)
+        self.setUpdatesEnabled(True)
+
+    def check_changed(self, item):
+        if item.data(Qt.CheckStateRole) is not None and item.flags() & Qt.ItemIsUserCheckable:
+            state = item.checkState()
+            self.changed.emit(item.data(Qt.UserRole), item.column(),
+                              None if state == Qt.PartiallyChecked else state == Qt.Checked)
+
+    def group_click(self, row, col):
+        if row in self.groups:
+            self.collapsed.symmetric_difference_update([self.groups[row]])
+            self.heights()
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key_Space and event.modifiers() & Qt.ControlModifier:
+            self.toggle_row()
+        elif self.currentRow() in self.groups and event.key() in (Qt.Key_Return, Qt.Key_Space):
+            self.group_click(self.currentRow(), 0)
+        else:
+            super().keyPressEvent(event)
+
+    def toggle_row(self):
+        key = self.key(self.currentRow())
+        if key:
+            self.expanded.symmetric_difference_update([key])
+            self.height_for(self.currentRow())
+
+    def height_for(self, i):
+        full = (self.density == "Expanded") != (self.key(i) in self.expanded)
+        value = 32
+        if full or self.density == "Comfortable":
+            value = max(value, self.sizeHintForRow(i) + 4)
+            if not full:
+                value = min(65, value)
+        if self.rowHeight(i) != value:
+            self.setRowHeight(i, value)
+
+    def heights(self):
+        hidden = False
+        for i in range(self.rowCount()):
+            if i in self.groups:
+                section = self.groups[i]
+                hidden = section in self.collapsed
+                self.item(i, 0).setText(("  +   " if hidden else "  −   ") + section)
+                self.setRowHidden(i, False)
+                self.setRowHeight(i, 32)
+            else:
+                self.setRowHidden(i, hidden)
+                if hidden:
+                    for j in range(self.columnCount()):
+                        self.item(i, j).setSelected(False)
+                else:
+                    self.height_for(i)
 
 
 class StorageForm(QWidget):
@@ -214,7 +305,14 @@ class ValueDialog(QDialog):
         self.inputs = []
         if rule in ("bool", "true", "false"):
             control = QCheckBox("Enabled")
-            control.setChecked(value)
+            if rule == "bool" and not path.startswith("machine.") and not parent.shared:
+                control.setTristate()
+                if path not in parent.current["overrides"]:
+                    control.setCheckState(Qt.PartiallyChecked)
+                else:
+                    control.setChecked(value)
+            else:
+                control.setChecked(value)
             control.setEnabled(rule == "bool")
         elif "|" in rule or rule.startswith("="):
             control = combo(rule.lstrip("=").split("|"))
@@ -222,6 +320,8 @@ class ValueDialog(QDialog):
         elif rule == "hours" or ".." in rule:
             low, high = (0, 23) if rule == "hours" else map(int, rule.split(".."))
             for val in (value if rule == "hours" else [value]):
+                if rule == "hours":
+                    box.addWidget(QLabel("End hour" if self.inputs else "Start hour"))
                 control = QSpinBox()
                 control.setRange(low, high)
                 control.setValue(val)
@@ -259,7 +359,7 @@ class ValueDialog(QDialog):
             elif isinstance(c, QComboBox):
                 self.value = c.currentText()
             elif isinstance(c, QCheckBox):
-                self.value = c.isChecked()
+                self.value = None if c.checkState() == Qt.PartiallyChecked else c.isChecked()
             else:
                 self.value = c.text()
             self.accept()
@@ -267,95 +367,139 @@ class ValueDialog(QDialog):
             QMessageBox.warning(self, "Check the setting", str(error))
 
 
+
 class Applications(QWidget):
     def __init__(self, edit):
         super().__init__()
         self.edit = edit
         self.rows = {}
+        self.shared = False
         box = layout()
         self.setLayout(box)
+        self.manage = layout(True)
+        box.addLayout(self.manage)
         bar = layout(True)
         self.query = QLineEdit()
-        self.query.setPlaceholderText("Search inventory   Ctrl+F")
-        self.filter = combo(["All applications", "Selected", "Excluded", "Startup", "Modified",
-                             "Conflicts", "Missing information", "Overlaps"])
+        self.query.setPlaceholderText("Search names, categories, descriptions   Ctrl+F")
+        self.filter = combo(["All applications", "Selected", "Excluded", "Startup", "Overrides only",
+                             "Conflicts", "Missing information", "Overlaps", "Different from Default"])
+        self.category = combo(["All categories"])
+        self.category.setMaximumWidth(225)
+        self.group = QCheckBox("Group")
         self.count = QLabel()
-        for w in (self.query, self.filter, self.count):
+        for w in (self.query, self.category, self.filter, self.group, self.count):
             bar.addWidget(w)
         box.addLayout(bar)
-        self.grid = Grid(["Application", "Install", "Selected", "Startup", "At login", "Validation",
-                          "Method", "Package ID", "Update", "Source", "Description", "Overlap"],
-                         [190, 82, 84, 108, 82, 157, 87, 120, 115, 150, 210, 155])
+        self.grid = Grid(["Application", "Install", "Planned", "Startup", "At login", "Default¹",
+                          "Category", "Description", "Validation", "Method", "Package ID", "Update",
+                          "Source", "Overlap", "Stable ID", "Website"],
+                         [174, 96, 78, 96, 78, 102, 162, 260, 160, 85, 130, 110, 140, 155, 160, 200])
+        self.grid.horizontalHeaderItem(1).setToolTip(details("interface", "Install"))
+        self.grid.horizontalHeaderItem(3).setToolTip(details("interface", "Startup"))
+        self.grid.horizontalHeaderItem(5).setToolTip("Shared install / startup")
         box.addWidget(self.grid)
         self.note = QLabel()
+        self.note.setTextFormat(Qt.PlainText)
         self.note.setWordWrap(True)
+        self.note.setMaximumHeight(52)
         box.addWidget(self.note)
         bar = layout(True)
         self.field = combo(["Install", "Startup"])
-        self.choice = combo(["Inherit", "Yes", "No"])
+        self.choice = combo(["Use default", "Yes", "No"])
         self.apply = button("Set selected", self.change)
         for w in (QLabel("Bulk edit"), self.field, self.choice, self.apply):
             bar.addWidget(w)
         bar.addStretch()
-        self.reset = button("Reset startup", lambda: edit(self.grid.selected(), "Startup", "Inherit"))
+        self.reset = button("Reset startup", lambda: edit(self.grid.selected(), "Startup", "Use default"))
         bar.addWidget(self.reset)
         box.addLayout(bar)
         self.query.textChanged.connect(self.refresh)
         self.filter.currentIndexChanged.connect(self.refresh)
+        self.category.currentIndexChanged.connect(self.refresh)
+        self.group.toggled.connect(self.refresh)
         self.grid.itemSelectionChanged.connect(self.selection)
         self.field.currentIndexChanged.connect(self.selection)
-        self.grid.cellDoubleClicked.connect(self.quick)
-
-    def quick(self, row, col):
-        self.field.setCurrentIndex(int(col in (3, 4)))
-        if self.apply.isEnabled():
-            self.choice.setFocus()
-            self.choice.showPopup()
+        self.grid.changed.connect(lambda key, col, value: self.edit(
+            [key], "Install" if col == 1 else "Startup",
+            "Use default" if value is None else "Yes" if value else "No"))
 
     def selection(self):
         items = [self.rows[k] for k in self.grid.selected() if k in self.rows]
         startup = self.field.currentIndex() == 1
-        allowed = all(a["selected"] and a["supported"] for a in items)
+        allowed = all((self.shared or a["selected"]) and a["supported"] for a in items)
         self.choice.setEnabled(not startup or allowed)
         self.apply.setEnabled(bool(items) and (not startup or allowed))
-        self.reset.setEnabled(any(a["startup"] != "Inherit" for a in items))
-        note = "Select rows to edit. Exclusion never removes software. Login is independent of services."
+        self.reset.setEnabled(not self.shared and any(a["startup"] != "Inherit" for a in items))
+        note = ("Shared installation and startup choices apply to all computers using Default." if self.shared
+                else "¹ Default shows install / startup. Login is independent of services.")
         if items:
             a = items[0]
-            note = (f"{len(items)} selected   •   {a['description'] or a['id']}   •   "
-                    f"Shared defaults   Install {a['core']}   /   Login {a['defaultLogin']}")
+            note += f"   •   {len(items)} selected   •   {(a['description'] or a['id'])[:130]}"
             if not allowed:
-                note += "   •   Startup unavailable for unsupported or unselected apps."
+                note += "   •   Startup unavailable."
         self.note.setText(note)
 
     def change(self):
         self.edit(self.grid.selected(), self.field.currentText(), self.choice.currentText())
 
     def refresh(self):
-        result = []
-        for a in self.rows.values():
+        rows, keys, checks, tips, sections = [], [], {}, {}, []
+        def yn(value):
+            return "Yes" if value else "No"
+        values = list(self.rows.values())
+        if self.group.isChecked():
+            values.sort(key=lambda a: (a["category"], a["displayName"]))
+        for a in values:
+            key = a["id"]
+            if self.category.currentIndex() > 0 and a["category"] != self.category.currentText():
+                continue
             modified = a["install"] != "Inherit" or a["startup"] != "Inherit"
             missing = a["missingPackage"] or not a["update"] or not a["description"]
+            differs = a["selected"] != a["core"] or a["login"] != (a["core"] and a["defaultLogin"])
             flags = (True, a["selected"], a["install"] == "No", a["login"], modified,
-                     a["issues"], missing, a["overlap"])
+                     a["issues"], missing, a["overlap"], differs)
             status = "; ".join(a["issues"]) or ("Missing ID" if a["missingPackage"] else
                      "Update unknown" if not a["update"] else "OK")
-            values = [a["id"], a["install"], "Yes" if a["selected"] else "No",
-                      a["startup"] if a["supported"] else "Unsupported",
-                      ("Yes" if a["login"] else "No") if a["selected"] and a["supported"] else "—",
-                      status, a["method"], a["package"] or "—", a["update"] or "Unverified",
-                      "Profile + shared" if modified else "Shared", a["description"] or "—", a["overlap"]]
-            if flags[self.filter.currentIndex()] and self.query.text().casefold() in " ".join(values).casefold():
-                result.append(values)
-        self.grid.fill(result)
-        self.count.setText(f"{len(result)} / {len(self.rows)}")
+            def choice(field, default):
+                return yn(a[default]) if self.shared else ("Default" if a[field] == "Inherit" else a[field])
+            desc = a["description"] or entry("applications", key).get("short", "No description")
+            row = [a["displayName"], choice("install", "core"), yn(a["selected"]),
+                   choice("startup", "defaultLogin") if a["supported"] else "N/A",
+                   yn(a["login"]) if a["selected"] and a["supported"] else "—",
+                   f"{yn(a['core'])} / {yn(a['defaultLogin'])}", a["category"], desc, status,
+                   a["method"], a["package"] or "—", a["update"] or "Unverified",
+                   "Computer + Default" if modified else "Default", a["overlap"], key, a["website"] or "—"]
+            if flags[self.filter.currentIndex()] and self.query.text().casefold() in " ".join(row).casefold():
+                keys.append(key)
+                rows.append(row)
+                sections.append(a["category"])
+                tips[key, 0] = details("applications", key) or desc
+                for col in (1, 3):
+                    if col == 3 and not a["supported"]:
+                        continue
+                    checks[key, col] = (None if row[col] == "Default" else row[col] == "Yes",
+                                        not self.shared, col == 1 or self.shared or a["selected"])
+        self.grid.fill(rows, keys=keys, checks=checks, tips=tips,
+                       sections=sections if self.group.isChecked() else None)
+        self.count.setText(f"{len(rows)} / {len(self.rows)}")
         self.selection()
 
-    def load(self, plan):
+    def load(self, plan, shared=False):
+        if self.shared != shared:
+            self.choice.clear()
+            self.choice.addItems(([] if shared else ["Use default"]) + ["Yes", "No"])
+        self.shared = shared
+        self.reset.setVisible(not shared)
         self.rows = {}
         for a in plan.get("applications", []):
             group = a["function"]
             overlap = group if group and a["selected"] and any(
                 s.startswith(group + " - ") for s in plan["overlaps"]) else ""
             self.rows[a["id"]] = dict(a, overlap=overlap)
+        previous = self.category.currentText()
+        self.category.blockSignals(True)
+        self.category.clear()
+        self.category.addItems(["All categories"] + sorted({a["category"] for a in self.rows.values()}))
+        self.category.setCurrentText(previous)
+        self.category.blockSignals(False)
         self.refresh()

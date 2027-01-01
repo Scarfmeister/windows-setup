@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-from copy import deepcopy
 from pathlib import Path
 
 from .model import Document, HIDDEN, atomic, decode, difference, names, plan, target
@@ -325,6 +324,8 @@ class SaveReview:
                                 path if updated else "/dev/null")
 
     def verify(self):
+        for key in self.locals:
+            local_file(self.ws.root, key, writing=True)
         if self.names != names(self.ws.root):
             raise ValueError("Profile list changed. Review again.")
         for path, raw in self.baselines.items():
