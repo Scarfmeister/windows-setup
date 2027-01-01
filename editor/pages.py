@@ -131,12 +131,12 @@ class LocalPage(QWidget):
                 value.textEdited.connect(self.record)
             for control in (mode, value):
                 control.setAccessibleName(field + (" source" if control == mode else " private value"))
-                control.setToolTip(hint("site." + field))
+                control.setToolTip(details("networking", "site." + field) or hint("site." + field))
                 line.addWidget(control)
             mode.currentIndexChanged.connect(self.record)
             self.inputs[field] = mode, value
             label = QLabel(field + ("\nSensitive reference" if rule == "reference" else "\nPrivate local"))
-            label.setToolTip(hint("site." + field))
+            label.setToolTip(details("networking", "site." + field) or hint("site." + field))
             form.addRow(label, line)
         box.addWidget(button("Refresh preview", window.preview))
 

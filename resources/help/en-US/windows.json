@@ -1,132 +1,165 @@
 {
   "windows.editionTarget": {
-    "title": "Edition Target",
+    "title": "Windows edition",
     "category": "windows",
-    "short": "Choose the target edition of Windows."
+    "short": "Choose the edition that the installation media and license support.",
+    "tooltip": "This sets the target for planning. Saving a profile cannot upgrade or activate Windows."
   },
   "windows.longPaths": {
-    "title": "Long Paths",
+    "title": "Long file paths",
     "category": "windows",
-    "short": "Allow long paths for compatible programs. Check legacy apps."
+    "short": "Allow compatible apps to use paths longer than 260 characters.",
+    "tooltip": "Useful for nested project folders. Older tools can still fail on the same path.",
+    "extended": "Test copying, opening and deleting a file at the deepest level you use.",
+    "links": [
+      "https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation"
+    ]
   },
   "windows.contextMenu": {
-    "title": "Context Menu",
+    "title": "Explorer context menu",
     "category": "windows",
-    "short": "Choose the preferred File Explorer context menu style."
+    "short": "Choose the Windows 11 right-click menu or request the classic layout.",
+    "tooltip": "Keep the standard menu to use Show more options for older commands. Classic behavior can vary by build."
   },
   "windows.pdfReader": {
-    "title": "Pdf Reader",
+    "title": "Default PDF reader",
     "category": "windows",
-    "short": "Enter the stable ID of a selected PDF viewer."
+    "short": "Choose which app should open local PDF files.",
+    "tooltip": "Include the reader in Applications. Windows may ask you to confirm the file association."
   },
   "windows.fastStartup": {
-    "title": "Fast Startup",
+    "title": "Fast startup",
     "category": "windows",
-    "short": "Set the preferred Windows fast startup behavior."
+    "short": "Reuse saved Windows kernel state after shutdown to shorten startup.",
+    "tooltip": "For dual boot, disable this before sharing Windows volumes with another OS. Restart performs a full boot."
   },
   "windows.fullHyperV": {
-    "title": "Full Hyper V",
+    "title": "Full Hyper-V installation",
     "category": "windows",
-    "short": "Request full Hyper-V separately from Sandbox."
+    "short": "Include the Hyper-V tools for creating and managing virtual machines.",
+    "tooltip": "Leave off if you only need Sandbox. Sandbox still uses the Windows hypervisor."
   },
   "windows.wsl": {
-    "title": "Wsl",
+    "title": "Windows Subsystem for Linux",
     "category": "windows",
-    "short": "Select the planned availability of Windows Subsystem for Linux."
+    "short": "Choose whether to include WSL now, defer it or leave it disabled.",
+    "tooltip": "Use on-demand for occasional Linux development. Select enabled if your workflow already requires a Linux environment."
   },
   "windows.sandbox.enabled": {
-    "title": "Sandbox / Enabled",
+    "title": "Windows Sandbox",
     "category": "windows.sandbox",
-    "short": "Request Sandbox and check virtualization support before deployment.",
+    "short": "Plan a temporary Windows desktop for testing software.",
     "restart": "May require a restart.",
     "administrator": "Future machine change.",
     "related": [
       "windows.sandbox.profiles"
-    ]
+    ],
+    "tooltip": "Check hardware virtualization support first. Closing Sandbox discards its internal files. Writes to mapped host folders persist."
   },
   "windows.sandbox.profiles": {
-    "title": "Sandbox / Profiles",
+    "title": "Sandbox launch files",
     "category": "windows.sandbox",
-    "short": "List launch names without .wsb. Development exposes writable files."
+    "short": "Choose the isolation level for each test session.",
+    "tooltip": "Isolated reads the incoming folder offline. Internet allows networking without a mapped folder. Development permits clipboard access and writes to the project folder.",
+    "extended": "Use Development only for trusted work. Network access can also reach local devices."
   },
   "windows.python.installer": {
-    "title": "Python / Installer",
+    "title": "Python installer",
     "category": "windows.python",
-    "short": "Identify the selected app responsible for installing Python."
+    "short": "Choose the tool that installs and manages Python runtimes.",
+    "tooltip": "Keep the installer name aligned with the application inventory. The runtime selection is separate."
   },
   "windows.python.runtime": {
-    "title": "Python / Runtime",
+    "title": "Python runtime",
     "category": "windows.python",
-    "short": "Choose the target stable runtime architecture."
+    "short": "Select a stable Python build for the target processor architecture.",
+    "tooltip": "Choose x64 for most Intel or AMD PCs. Choose ARM64 for a native Windows on Arm environment."
   },
   "windows.python.commands": {
-    "title": "Python / Commands",
+    "title": "Python commands",
     "category": "windows.python",
-    "short": "List commands to compare outside virtual environments."
+    "short": "List the commands that should start the default interpreter.",
+    "tooltip": "Enter python and py on separate lines. Both should start the same runtime outside a virtual environment."
   },
   "windows.python.verify": {
-    "title": "Python / Verify",
+    "title": "Python verification",
     "category": "windows.python",
-    "short": "Describe the expected result of runtime verification."
+    "short": "Describe how to confirm that both commands use the intended interpreter.",
+    "tooltip": "Run python -c \"import sys; print(sys.executable)\" outside a virtual environment. Repeat with py and compare the paths."
   },
   "windows.powerToys.enabled": {
-    "title": "PowerToys / Enabled",
+    "title": "PowerToys utilities",
     "category": "windows.powerToys",
-    "short": "List PowerToys modules. Clear the list before excluding PowerToys."
+    "short": "List the individual PowerToys modules to enable on this PC.",
+    "tooltip": "Enter one module per line. Include PowerToys in Applications and enable sign-in startup for tools you use immediately."
   },
   "windows.powerToys.mouseWithoutBorders.service": {
-    "title": "PowerToys / Service",
+    "title": "Mouse Without Borders service",
     "category": "windows.powerToys.mouseWithoutBorders",
-    "short": "Review this service independently of login startup."
+    "short": "Allow remote control of elevated windows and the lock screen.",
+    "tooltip": "Leave off for normal desktop use. Service mode runs with system privileges and extends control to paired computers.",
+    "links": [
+      "https://learn.microsoft.com/en-us/windows/powertoys/mouse-without-borders"
+    ]
   },
   "windows.powerToys.mouseWithoutBorders.sameSubnetOnly": {
-    "title": "PowerToys / Same Subnet Only",
+    "title": "Same subnet only",
     "category": "windows.powerToys.mouseWithoutBorders",
-    "short": "Keep connections limited to the same subnet."
+    "short": "Limit mouse and keyboard sharing to computers on the same subnet.",
+    "tooltip": "This restriction is fixed. If pairing fails, check whether the PCs are on different VLANs."
   },
   "windows.powerToys.mouseWithoutBorders.disableSwitchInFullscreen": {
-    "title": "PowerToys / Disable Switch In Fullscreen",
+    "title": "Keep mouse in full screen",
     "category": "windows.powerToys.mouseWithoutBorders",
-    "short": "Avoid switching computers during full-screen use."
+    "short": "Stop edge switching while a full-screen application is active.",
+    "tooltip": "Enable for games to prevent accidental pointer movement to the recording PC."
   },
   "windows.powerToys.mouseWithoutBorders.shareClipboard": {
-    "title": "PowerToys / Share Clipboard",
+    "title": "Share clipboard",
     "category": "windows.powerToys.mouseWithoutBorders",
-    "short": "Allow clipboard sharing between connected computers."
+    "short": "Copy text between paired computers using the shared clipboard.",
+    "tooltip": "Disable if copied passwords or private content should stay on one PC."
   },
   "windows.powerToys.mouseWithoutBorders.transferFiles": {
-    "title": "PowerToys / Transfer Files",
+    "title": "Transfer files",
     "category": "windows.powerToys.mouseWithoutBorders",
-    "short": "Allow file transfers between connected computers."
+    "short": "Allow Mouse Without Borders to transfer files between paired PCs.",
+    "tooltip": "Leave off if you use a network share. This choice does not control KDE Connect phone transfers."
   },
   "windows.removeAfterReview": {
-    "title": "Removal candidates",
+    "title": "Apps to review for removal",
     "category": "windows",
-    "short": "List software for review only. Removal is never automatic."
+    "short": "List apps to check before approving removal.",
+    "tooltip": "Enter one name per line. Check for local files and dependencies first. This list does not uninstall software."
   },
   "windows.disable": {
-    "title": "Privacy and background",
+    "title": "Features to disable",
     "category": "windows",
-    "short": "Choose privacy and background preferences to disable."
+    "short": "List optional Windows features or behaviors to turn off.",
+    "tooltip": "Use one item per line. Review the complete list because a computer override replaces the shared list."
   },
   "windows.protect": {
-    "title": "Protect",
+    "title": "Protected components",
     "category": "windows",
-    "short": "Retain security, recovery and device dependencies."
+    "short": "Identify Windows components that cleanup must preserve.",
+    "tooltip": "Keep recovery, servicing, security and hardware dependencies protected. Review the entire list before overriding it."
   },
   "windows.services.default": {
-    "title": "Services / Default",
+    "title": "Service policy",
     "category": "windows.services",
-    "short": "Specify the default policy for services."
+    "short": "Preserve existing service settings or flag them for review.",
+    "tooltip": "Choose review to inspect candidates before any future change. A running service may support hardware or backups."
   },
   "windows.services.unknownStartup": {
-    "title": "Services / Unknown Startup",
+    "title": "Unrecognized startup entries",
     "category": "windows.services",
-    "short": "Set how new startup entries should be handled."
+    "short": "Choose how to handle newly detected startup entries.",
+    "tooltip": "Review flags unfamiliar entries for investigation. Preserve leaves their existing startup behavior in place."
   },
   "windows.services.disable": {
-    "title": "Services / Disable",
+    "title": "Disabled services",
     "category": "windows.services",
-    "short": "Generic service disable lists are blocked."
+    "short": "This list must stay empty in the current planner.",
+    "tooltip": "Use service review to identify candidates. Blanket disabling can break audio, networking or recovery."
   }
 }

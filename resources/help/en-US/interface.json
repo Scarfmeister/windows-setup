@@ -1,162 +1,162 @@
 {
   "Profile": {
     "title": "Profile",
-    "tooltip": "Create, copy, rename or reopen a computer."
+    "tooltip": "Create, copy, rename or reopen a computer profile. A copy starts without storage or incoming access roles."
   },
   "Save profile": {
     "title": "Save profile",
-    "tooltip": "Review and save only this computer file."
+    "tooltip": "Save the current computer after reviewing its diff. Use Save all if it depends on pending shared changes."
   },
   "Save Default": {
     "title": "Save Default",
-    "tooltip": "Review every computer before writing shared changes."
+    "tooltip": "Review the impact on every computer and save shared settings and inventory together. Computer files stay unchanged."
   },
   "Save inventory": {
     "title": "Save inventory",
-    "tooltip": "Save inventory changes separately from other defaults."
+    "tooltip": "Save only the shared application catalog. Other changes to Default remain in the editor."
   },
   "Save private": {
     "title": "Save private",
-    "tooltip": "Write local inputs after checking Git exclusion."
+    "tooltip": "Write pending site and computer inputs to unencrypted local files. Use reference labels instead of passwords."
   },
   "Save all": {
     "title": "Save all",
-    "tooltip": "Review and save all drafts together without committing."
+    "tooltip": "Validate and save related drafts together, including private inputs. Commit public files separately on the Git page."
   },
   "Undo": {
     "title": "Undo",
-    "tooltip": "Restore the previous draft for the active selection."
+    "tooltip": "Undo the last change in the active computer or Default draft. Private forms have separate state."
   },
   "Redo": {
     "title": "Redo",
-    "tooltip": "Reapply the last undone change."
+    "tooltip": "Reapply the last change you undid in this draft."
   },
   "Theme": {
     "title": "Theme",
-    "tooltip": "Switch between light and dark colors."
+    "tooltip": "Switch the editor between light and dark colors. This preference stays local to the editor."
   },
   "Set selected": {
     "title": "Set selected",
-    "tooltip": "Apply a choice to all selected applications."
+    "tooltip": "Apply the chosen Install or Startup value to all selected rows. Check the selection count first."
   },
   "Reset startup": {
     "title": "Reset startup",
-    "tooltip": "Clear selected startup overrides, including incompatible ones."
+    "tooltip": "Remove explicit startup choices for the selection. Use this to clear an old choice after excluding an app."
   },
   "Use default": {
     "title": "Use default",
-    "tooltip": "Remove explicit choices to follow future shared changes."
+    "tooltip": "Clear the selected overrides. These values will follow Default now and after future changes."
   },
   "Promote": {
     "title": "Promote",
-    "tooltip": "Copy choices to Default without clearing computer overrides."
+    "tooltip": "Copy selected values into Default for other PCs to inherit. This PC keeps its explicit choices."
   },
   "Go to Default": {
     "title": "Go to Default",
-    "tooltip": "Open the same section in Default while retaining edits."
+    "tooltip": "Open the corresponding shared settings without losing this draft. Changes there can affect several PCs."
   },
   "Compare": {
     "title": "Compare",
-    "tooltip": "Compare resolved values with another profile."
+    "tooltip": "Compare the active draft with Default or another computer to see which settings will differ."
   },
   "Refresh": {
     "title": "Refresh",
-    "tooltip": "Read local file and branch status without going online."
+    "tooltip": "Read the local working tree and branch status again. Remote information can be stale until you fetch."
   },
   "Review commit": {
     "title": "Review commit",
-    "tooltip": "Inspect checked files before recording a local commit."
+    "tooltip": "Check the exact changes to selected public files before committing locally. Include both paths for a rename."
   },
   "Review outgoing": {
     "title": "Review outgoing",
-    "tooltip": "Check every outgoing commit before explicitly pushing."
+    "tooltip": "Inspect the destination and all commits that would be published. Confirm the push only after reviewing them."
   },
   "Refresh preview": {
     "title": "Refresh preview",
-    "tooltip": "Run the planner again for this draft."
+    "tooltip": "Recalculate the plan from current edits. This does not save files or change Windows."
   },
   "Add": {
     "title": "Add",
-    "tooltip": "Create a unique stable ID in the shared inventory."
+    "tooltip": "Create an app in the shared catalog. Choose a unique permanent ID and set the installation and startup defaults."
   },
   "Edit": {
     "title": "Edit",
-    "tooltip": "Change the selected record while preserving its ID."
+    "tooltip": "Change the selected shared record. Edit the display name to relabel it without breaking profile references."
   },
   "Duplicate": {
     "title": "Duplicate",
-    "tooltip": "Start a new record with a different ID."
+    "tooltip": "Copy an app into a new catalog entry. Assign a different ID and check the package and defaults."
   },
   "Remove": {
     "title": "Remove",
-    "tooltip": "Review references before removing a record. Windows is unaffected."
+    "tooltip": "Retire the app from the shared catalog after resolving references. To skip it on one PC, clear Install there."
   },
   "Categories": {
     "title": "Categories",
-    "tooltip": "Rename categories across inventory records."
+    "tooltip": "Rename a category or combine labels across the catalog. Categories organize the list and do not install software."
   },
   "Group": {
     "title": "Group",
-    "tooltip": "Show collapsible headers without changing application choices."
+    "tooltip": "Group apps under collapsible category headings. Turn off grouping to sort across the entire inventory."
   },
   "Reset section": {
     "title": "Reset section",
-    "tooltip": "Clear the current section after confirmation."
+    "tooltip": "Clear overrides in this section after confirmation. Computer-specific fields keep their values."
   },
   "Reset all": {
     "title": "Reset all",
-    "tooltip": "Reset all shared choices while preserving machine settings."
+    "tooltip": "Return all inheritable settings on this PC to Default after confirmation. Keep its identity and machine roles."
   },
   "Edit value": {
     "title": "Edit value",
-    "tooltip": "Open a structured editor for the selected value."
+    "tooltip": "Open the selected setting. For lists, enter one item per line and check the complete replacement before saving."
   },
   "Impact": {
     "title": "Impact",
-    "tooltip": "Compare old and new values for every saved computer."
+    "tooltip": "Preview shared changes against saved computer profiles. Look for explicit choices that mask a new default."
   },
   "Export checklist": {
     "title": "Export checklist",
-    "tooltip": "Write only field names and states, without private values."
+    "tooltip": "Save field names and readiness states without private values. Use the list to prepare for installation."
   },
   "Review changes": {
     "title": "Review changes",
-    "tooltip": "Inspect validation and exact public file changes."
+    "tooltip": "Check validation messages and public file differences. Private files appear by name without their contents."
   },
   "Expand all": {
     "title": "Expand all",
-    "tooltip": "Wrap all values and display complete rows."
+    "tooltip": "Wrap long text so you can read each complete row. Widen a column to reduce row height."
   },
   "Collapse all": {
     "title": "Collapse all",
-    "tooltip": "Show compact single-line rows."
+    "tooltip": "Return to single-line rows for scanning. Expand an individual row to see its full description."
   },
   "Install": {
     "title": "Install",
-    "tooltip": "Choose installation independently of startup."
+    "tooltip": "Choose whether to include this app. A dash follows Default. An empty box excludes it without uninstalling it."
   },
   "Startup": {
     "title": "Startup",
-    "tooltip": "Choose login behavior independently of services."
+    "tooltip": "Choose whether to launch at sign-in. A dash follows Default. Excluded apps cannot launch. Services are separate."
   },
   "Search": {
     "title": "Search",
-    "tooltip": "Match names, descriptions and categories."
+    "tooltip": "Find text in the current table. Clear the search and check active filters if an entry seems missing."
   },
   "Row display": {
     "title": "Row display",
-    "tooltip": "Choose compact, comfortable or expanded rows."
+    "tooltip": "Choose Compact to scan names, Comfortable for a short preview or Expanded to read full descriptions."
   },
   "Category": {
     "title": "Category",
-    "tooltip": "Filter by category without changing selections."
+    "tooltip": "Show one application category. Choose all categories to see the rest without changing their settings."
   },
   "Profile selector": {
     "title": "Profile selector",
-    "tooltip": "Switch to a computer or Default while retaining drafts."
+    "tooltip": "Select Default to edit shared choices or a PC to edit its overrides. Switching retains unsaved drafts."
   },
   "Filters": {
     "title": "Filters",
-    "tooltip": "Restrict the displayed rows without changing configuration."
+    "tooltip": "Narrow the visible rows without changing the plan. Explicit overrides can match the shared value."
   }
 }

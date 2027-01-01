@@ -39,3 +39,11 @@ Use plain strings for title, category, short, extended, tooltip, restart and adm
 Use short for settings, applications and page introductions. Use tooltip for interface actions. A record may omit other fields. Missing resources fall back to configuration paths, inventory descriptions or button labels. Duplicate JSON keys invalidate the file. Invalid records are skipped.
 
 Run **python -m editor.help** from the checkout. The command prints JSON and exits nonzero for gaps or invalid documents. It compares the schema, inventory, pages and registered common controls with the resource IDs. It checks for missing, malformed, duplicate and orphan entries. The minimum length for the required text is 12 characters. This measures presence and structure. Editorial accuracy, usefulness and coverage of individual dialog widgets still need human review.
+
+## Check the text in context
+
+The application table uses the inventory description first. Keep it aligned with the short help for the bundled catalog. Hover over the name for usage advice. The description cell also shows this advice when the two summaries match. A custom description keeps its own text.
+
+For example, describe KDE Connect as a way to transfer files between a paired phone and a PC. Use the tooltip to explain when to start it at sign-in. For a setting, explain the effect in the summary and put an example, constraint or decision in the tooltip. Private fields must never show stored credentials in help.
+
+Run `python -m unittest discover -s tests -p test_help_text.py` to check the bundled summaries and rendered details without Qt.

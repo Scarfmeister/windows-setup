@@ -1,27 +1,32 @@
 {
   "machine.storage": {
-    "title": "Storage",
+    "title": "Existing data volume",
     "category": "machine",
-    "short": "Select existing storage for this computer. Formatting stays off."
+    "short": "Identify a separate drive for games, projects and large files.",
+    "tooltip": "Leave unset if the PC uses only its system drive. Confirm the volume ID in Private before assigning a letter."
   },
   "volume.letter": {
-    "title": "Letter",
+    "title": "Storage drive letter",
     "category": "volume",
-    "short": "Choose a free uppercase drive letter."
+    "short": "Choose an unused local drive letter, such as S for Storage.",
+    "tooltip": "Check network mappings and existing drives first. Changing a letter can break game library paths."
   },
   "volume.label": {
-    "title": "Label",
+    "title": "Volume label",
     "category": "volume",
-    "short": "Identify the expected volume label."
+    "short": "Enter the expected friendly name of the data drive.",
+    "tooltip": "Labels can repeat. Use the private volume ID to distinguish disks with similar names."
   },
   "volume.folders": {
-    "title": "Folders",
+    "title": "Storage folders",
     "category": "volume",
-    "short": "List planned folders on the existing volume."
+    "short": "List the folders to create under the data drive, one per line.",
+    "tooltip": "Use relative names such as Games and Shared. Check that the planned shared folder matches the host path."
   },
   "volume.format": {
-    "title": "Format",
+    "title": "Format volume",
     "category": "volume",
-    "short": "Keep formatting disabled. No disk changes are made."
+    "short": "Keep all existing files on the selected volume.",
+    "tooltip": "Formatting is disabled. Select the correct existing volume before planning any folder changes."
   }
 }

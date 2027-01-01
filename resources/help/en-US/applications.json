@@ -2,211 +2,253 @@
   "Firefox": {
     "title": "Firefox",
     "category": "Internet",
-    "short": "Browser and PDF viewer. Review installation and login separately."
+    "short": "Browse the web and open local PDFs, fill in forms and annotate documents.",
+    "tooltip": "Choose Firefox as the PDF reader in Windows settings too. Install a separate PDF tool if you need to merge pages or run OCR."
   },
   "Discord": {
     "title": "Discord",
     "category": "Communication",
-    "short": "Voice and text chat. Review installation and login separately."
+    "short": "Join voice calls, share a screen and send messages while gaming.",
+    "tooltip": "Enable startup on the PC that handles calls. Check which microphone and output Discord selects after changing USB devices."
   },
   "PowerToys": {
     "title": "PowerToys",
     "category": "System Utilities",
-    "short": "Desktop utilities. Review installation and login separately."
+    "short": "Add Windows utilities for sharing a mouse, arranging windows and renaming files.",
+    "tooltip": "Start at sign-in if you rely on Mouse Without Borders. Select individual utilities on the Windows page."
   },
   "KDE Connect": {
     "title": "KDE Connect",
     "category": "Networking",
-    "short": "Phone and desktop integration. Review installation and login separately."
+    "short": "Transfer files between a paired phone and PC over the local network.",
+    "tooltip": "Start at sign-in to receive files without first opening the desktop app. Pair each PC separately."
   },
   "7-Zip": {
     "title": "7-Zip",
     "category": "System Utilities",
-    "short": "Archive manager. Review installation and login separately."
+    "short": "Create and extract archives such as ZIP and 7z files.",
+    "tooltip": "Launch from Explorer when needed. Archive extraction needs no login process."
   },
   "Everything": {
     "title": "Everything",
     "category": "System Utilities",
-    "short": "File name search. Review installation and login separately."
+    "short": "Find files and folders by name across indexed drives.",
+    "tooltip": "Choose this for fast filename searches. Starting the search window or tray app is separate from running the indexing service."
   },
   "LibreOffice": {
     "title": "LibreOffice",
     "category": "Productivity",
-    "short": "Office suite. Review installation and login separately."
+    "short": "Edit documents, spreadsheets, presentations and drawings in a local office suite.",
+    "tooltip": "Check complex Office layouts and macros before relying on a converted document. Open files on demand."
   },
   "VLC": {
     "title": "VLC",
     "category": "Media",
-    "short": "Media player. Review installation and login separately."
+    "short": "Play local videos, recordings and audio files in a desktop player.",
+    "tooltip": "Use this for playback and quick recording checks. Use FFmpeg for repeatable conversions."
   },
   "Windows Terminal": {
     "title": "Windows Terminal",
     "category": "Development",
-    "short": "Terminal emulator. Review installation and login separately."
+    "short": "Open PowerShell, Command Prompt and other shells in tabs or split panes.",
+    "tooltip": "A terminal hosts a shell. Install PowerShell 7 separately if a script requires it."
   },
   "PowerShell 7": {
     "title": "PowerShell 7",
     "category": "Development",
-    "short": "Command shell. Review installation and login separately."
+    "short": "Run modern PowerShell scripts alongside Windows PowerShell 5.1.",
+    "tooltip": "Use pwsh for version 7 and powershell.exe for 5.1. Test older Windows modules in the shell they require."
   },
   "Git": {
     "title": "Git",
     "category": "Development",
-    "short": "Version control. Review installation and login separately."
+    "short": "Track local file history, compare changes and exchange commits with a remote repository.",
+    "tooltip": "Select Git for the editor’s commit and push workflow. Local editing still works without a checkout."
   },
   "GitHub CLI": {
     "title": "GitHub CLI",
     "category": "Development",
-    "short": "GitHub command line. Review installation and login separately."
+    "short": "Manage GitHub pull requests, issues and workflows from a terminal.",
+    "tooltip": "Install for the gh command. Git alone handles ordinary local commits."
   },
   "VS Code": {
     "title": "VS Code",
     "category": "Development",
-    "short": "Source editor. Review installation and login separately."
+    "short": "Edit code, run a terminal and debug projects with language extensions.",
+    "tooltip": "Choose this for development. Install the interpreter or compiler your project needs separately."
   },
   "Steam": {
     "title": "Steam",
     "category": "Gaming",
-    "short": "Game library. Review installation and login separately."
+    "short": "Install, update and launch games from a Steam library.",
+    "tooltip": "Enable startup if you want Steam available immediately. Verify the library location before downloading large games."
   },
   "OrcaSlicer": {
     "title": "OrcaSlicer",
     "category": "3D Printing",
-    "short": "3D print slicing. Review installation and login separately."
+    "short": "Prepare 3D prints and manage printer, filament and process profiles.",
+    "tooltip": "Use for slicing and calibration. Back up custom profiles before reinstalling Windows."
   },
   "KiCad": {
     "title": "KiCad",
     "category": "Engineering and CAD",
-    "short": "PCB design. Review installation and login separately."
+    "short": "Draw electronic schematics and design printed circuit boards.",
+    "tooltip": "Install on PCs used for electronics design. Save custom footprints and symbol libraries with the project."
   },
   "Blender": {
     "title": "Blender",
     "category": "Graphics and Design",
-    "short": "3D modelling. Review installation and login separately."
+    "short": "Model, animate and render 3D scenes, including imported meshes.",
+    "tooltip": "Use for rendering or mesh work. Check units and scale when importing mechanical parts."
   },
   "GIMP": {
     "title": "GIMP",
     "category": "Graphics and Design",
-    "short": "Photo editing. Review installation and login separately."
+    "short": "Edit photos and other pixel-based images with layers, masks and filters.",
+    "tooltip": "Choose this for retouching and compositing. Use Inkscape when shapes must scale cleanly."
   },
   "Krita": {
     "title": "Krita",
     "category": "Graphics and Design",
-    "short": "Digital painting. Review installation and login separately."
+    "short": "Paint and sketch with brushes, layers and drawing tablet support.",
+    "tooltip": "Choose this for illustration. If you only retouch photos, check whether GIMP covers your needs."
   },
   "Inkscape": {
     "title": "Inkscape",
     "category": "Graphics and Design",
-    "short": "Vector drawing. Review installation and login separately."
+    "short": "Create and edit scalable vector artwork, diagrams and SVG files.",
+    "tooltip": "Use for logos, outlines and precise curves. Verify document units before exporting fabrication artwork."
   },
   "OBS Studio": {
     "title": "OBS Studio",
     "category": "Recording and Streaming",
-    "short": "Streaming and recording. Review installation and login separately."
+    "short": "Record or stream scenes that combine video capture, cameras and audio sources.",
+    "tooltip": "Install on the recording PC. Add it to the gaming PC only if you need local capture or a projector output."
   },
   "Python Install Manager": {
     "title": "Python Install Manager",
     "category": "Development",
-    "short": "Python runtime management. Review installation and login separately."
+    "short": "Install and manage Python runtimes and select the default interpreter.",
+    "tooltip": "Choose the runtime separately. Check that python and py start the same interpreter outside a virtual environment."
   },
   "Codex": {
     "title": "Codex",
     "category": "Artificial Intelligence",
-    "short": "Coding assistant. Review installation and login separately."
+    "short": "Use a coding assistant to inspect projects, edit files and run development tasks.",
+    "tooltip": "Launch in the intended project folder. Review the selected provider, permissions and proposed changes."
   },
   "Stream Deck": {
     "title": "Stream Deck",
     "category": "Hardware and Peripherals",
-    "short": "Programmable control surface. Review installation and login separately."
+    "short": "Assign shortcuts, actions and plug-ins to programmable keys and dials.",
+    "tooltip": "Enable startup on the PC connected to the controller. Back up profiles and record required plug-ins."
   },
   "Rode Central": {
     "title": "Rode Central",
     "category": "Audio",
-    "short": "Audio device management. Review installation and login separately."
+    "short": "Configure supported RØDE devices and check available firmware updates.",
+    "tooltip": "Use on the PC that manages the hardware. Schedule firmware work outside recording sessions."
   },
   "HD2 Arsenal": {
     "title": "HD2 Arsenal",
     "category": "Gaming",
-    "short": "Game companion. Review installation and login separately."
+    "short": "Organize and apply Helldivers 2 mods.",
+    "tooltip": "Install on the PC with the game. Check mod compatibility after game updates before applying a saved selection."
   },
   "Pear Desktop": {
     "title": "Pear Desktop",
     "category": "Audio",
-    "short": "Desktop music player. Review installation and login separately."
+    "short": "Play music through a desktop client with media controls.",
+    "tooltip": "Select on the PC that handles music. Check the playback device before routing audio to a mixer."
   },
   "Veeam Agent": {
     "title": "Veeam Agent",
     "category": "Backup and Recovery",
-    "short": "System image backup. Review installation and login separately."
+    "short": "Back up files or system volumes and recover data from backup images.",
+    "tooltip": "Plan the destination and recovery media separately. Test a restore before relying on an image."
   },
   "LatencyMon": {
     "title": "LatencyMon",
     "category": "Diagnostics",
-    "short": "Latency analysis. Review installation and login separately."
+    "short": "Investigate audio dropouts by measuring driver and system latency.",
+    "tooltip": "Run during the workload that causes dropouts. A high reading is a diagnostic clue, not a direct audio delay measurement."
   },
   "CapFrameX": {
     "title": "CapFrameX",
     "category": "Diagnostics",
-    "short": "Frame time analysis. Review installation and login separately."
+    "short": "Capture frame times and compare gaming performance across repeated runs.",
+    "tooltip": "Use the same scene and settings for each run. Compare slow frames as well as average frame rate."
   },
   "Elgato 4K Capture Utility": {
     "title": "Elgato 4K Capture Utility",
     "category": "Recording and Streaming",
-    "short": "Capture card recording. Review installation and login separately."
+    "short": "Configure supported Elgato capture cards and check incoming video signals.",
+    "tooltip": "Install on the PC with the capture card. Close the utility if another application cannot open the device."
   },
   "SteamVR": {
     "title": "SteamVR",
     "category": "Gaming",
-    "short": "VR runtime. Review installation and login separately."
+    "short": "Run compatible VR headsets and launch SteamVR games.",
+    "tooltip": "Install with Steam on the headset PC. Check tracking and audio before starting a game."
   },
   "FFmpeg": {
     "title": "FFmpeg",
     "category": "Media",
-    "short": "Media processing. Review installation and login separately."
+    "short": "Convert, trim and inspect audio or video from the command line.",
+    "tooltip": "Choose for batch processing. Check output paths and stream selection before converting multitrack recordings."
   },
   "uv": {
     "title": "uv",
     "category": "Development",
-    "short": "Python package management. Review installation and login separately."
+    "short": "Manage Python packages, virtual environments and project dependencies.",
+    "tooltip": "Use for isolated project environments. A project interpreter can differ from the system default."
   },
   "PrusaSlicer": {
     "title": "PrusaSlicer",
     "category": "3D Printing",
-    "short": "3D print slicing. Review installation and login separately."
+    "short": "Slice models using Prusa printer presets and export printer instructions.",
+    "tooltip": "Keep as a second slicer for comparing output. Check nozzle size and tool assignments when moving profiles."
   },
   "HWiNFO": {
     "title": "HWiNFO",
     "category": "Diagnostics",
-    "short": "Hardware sensors. Review installation and login separately."
+    "short": "Inspect hardware sensors, temperatures, clocks and power readings.",
+    "tooltip": "Launch for thermal checks or benchmarks. Enable continuous monitoring only when needed."
   },
   "CPU-Z": {
     "title": "CPU-Z",
     "category": "Diagnostics",
-    "short": "Processor information. Review installation and login separately."
+    "short": "Identify the CPU, motherboard and memory configuration.",
+    "tooltip": "Use to check the installed platform and memory timings before troubleshooting performance."
   },
   "GPU-Z": {
     "title": "GPU-Z",
     "category": "Diagnostics",
-    "short": "Graphics information. Review installation and login separately."
+    "short": "Inspect graphics hardware, video memory, driver information and sensor readings.",
+    "tooltip": "Use to verify which GPU is active and check its load during a test."
   },
   "CrystalDiskInfo": {
     "title": "CrystalDiskInfo",
     "category": "Diagnostics",
-    "short": "Disk health. Review installation and login separately."
+    "short": "Read drive health indicators, temperatures and available SMART data.",
+    "tooltip": "Check the correct physical drive. A healthy status does not guarantee that a drive will keep working."
   },
   "CrystalDiskMark": {
     "title": "CrystalDiskMark",
     "category": "Diagnostics",
-    "short": "Disk benchmark. Review installation and login separately."
+    "short": "Benchmark storage read and write speeds with temporary test files.",
+    "tooltip": "Select the intended drive and check free space. Write tests generate disk traffic and can affect recordings."
   },
   "Sysinternals Suite": {
     "title": "Sysinternals Suite",
     "category": "System Utilities",
-    "short": "System diagnostics. Review installation and login separately."
+    "short": "Inspect processes, startup entries, file activity and network connections.",
+    "tooltip": "Open the relevant tool on demand. Review unfamiliar entries before disabling any service or startup item."
   },
   "Restic": {
     "title": "Restic",
     "category": "Backup and Recovery",
-    "short": "File backup. Review installation and login separately."
+    "short": "Create encrypted, versioned file backups and restore selected files.",
+    "tooltip": "Keep repository access details and the recovery password available separately. Schedule backups independently of sign-in."
   }
 }

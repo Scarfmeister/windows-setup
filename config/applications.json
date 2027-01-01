@@ -5,21 +5,21 @@
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Browser and PDF viewer",
+      "description": "Browse the web and open local PDFs, fill in forms and annotate documents.",
       "category": "Internet"
     },
     "Discord": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Voice and text chat",
+      "description": "Join voice calls, share a screen and send messages while gaming.",
       "category": "Communication"
     },
     "PowerToys": {
       "method": "winget",
       "core": true,
       "login": true,
-      "description": "Desktop utilities",
+      "description": "Add Windows utilities for sharing a mouse, arranging windows and renaming files.",
       "settings": "windows.powerToys.enabled",
       "category": "System Utilities"
     },
@@ -27,56 +27,56 @@
       "method": "winget",
       "core": true,
       "login": true,
-      "description": "Phone and desktop integration",
+      "description": "Transfer files between a paired phone and PC over the local network.",
       "category": "Networking"
     },
     "7-Zip": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Archive manager",
+      "description": "Create and extract archives such as ZIP and 7z files.",
       "category": "System Utilities"
     },
     "Everything": {
       "method": "winget",
       "core": true,
       "login": true,
-      "description": "File name search",
+      "description": "Find files and folders by name across indexed drives.",
       "category": "System Utilities"
     },
     "LibreOffice": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Office suite",
+      "description": "Edit documents, spreadsheets, presentations and drawings in a local office suite.",
       "category": "Productivity"
     },
     "VLC": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Media player",
+      "description": "Play local videos, recordings and audio files in a desktop player.",
       "category": "Media"
     },
     "Windows Terminal": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Terminal emulator",
+      "description": "Open PowerShell, Command Prompt and other shells in tabs or split panes.",
       "category": "Development"
     },
     "PowerShell 7": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Command shell",
+      "description": "Run modern PowerShell scripts alongside Windows PowerShell 5.1.",
       "category": "Development"
     },
     "Git": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Version control",
+      "description": "Track local file history, compare changes and exchange commits with a remote repository.",
       "startupSupported": false,
       "category": "Development"
     },
@@ -84,7 +84,7 @@
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "GitHub command line",
+      "description": "Manage GitHub pull requests, issues and workflows from a terminal.",
       "startupSupported": false,
       "category": "Development"
     },
@@ -92,21 +92,21 @@
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Source editor",
+      "description": "Edit code, run a terminal and debug projects with language extensions.",
       "category": "Development"
     },
     "Steam": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "Game library",
+      "description": "Install, update and launch games from a Steam library.",
       "category": "Gaming"
     },
     "OrcaSlicer": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "3D print slicing",
+      "description": "Prepare 3D prints and manage printer, filament and process profiles.",
       "function": "Slicing",
       "category": "3D Printing"
     },
@@ -114,21 +114,21 @@
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "PCB design",
+      "description": "Draw electronic schematics and design printed circuit boards.",
       "category": "Engineering and CAD"
     },
     "Blender": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "3D modelling",
+      "description": "Model, animate and render 3D scenes, including imported meshes.",
       "category": "Graphics and Design"
     },
     "GIMP": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "Photo editing",
+      "description": "Edit photos and other pixel-based images with layers, masks and filters.",
       "function": "Raster graphics",
       "category": "Graphics and Design"
     },
@@ -136,7 +136,7 @@
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "Digital painting",
+      "description": "Paint and sketch with brushes, layers and drawing tablet support.",
       "function": "Raster graphics",
       "category": "Graphics and Design"
     },
@@ -144,14 +144,14 @@
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "Vector drawing",
+      "description": "Create and edit scalable vector artwork, diagrams and SVG files.",
       "category": "Graphics and Design"
     },
     "OBS Studio": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "Streaming and recording",
+      "description": "Record or stream scenes that combine video capture, cameras and audio sources.",
       "function": "Capture",
       "category": "Recording and Streaming"
     },
@@ -159,7 +159,7 @@
       "method": "vendor",
       "core": true,
       "login": false,
-      "description": "Python runtime management",
+      "description": "Install and manage Python runtimes and select the default interpreter.",
       "startupSupported": false,
       "category": "Development"
     },
@@ -167,63 +167,63 @@
       "method": "vendor",
       "core": true,
       "login": false,
-      "description": "Coding assistant",
+      "description": "Use a coding assistant to inspect projects, edit files and run development tasks.",
       "category": "Artificial Intelligence"
     },
     "Stream Deck": {
       "method": "vendor",
       "core": false,
       "login": true,
-      "description": "Programmable control surface",
+      "description": "Assign shortcuts, actions and plug-ins to programmable keys and dials.",
       "category": "Hardware and Peripherals"
     },
     "Rode Central": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Audio device management",
+      "description": "Configure supported RØDE devices and check available firmware updates.",
       "category": "Audio"
     },
     "HD2 Arsenal": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Game companion",
+      "description": "Organize and apply Helldivers 2 mods.",
       "category": "Gaming"
     },
     "Pear Desktop": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Desktop music player",
+      "description": "Play music through a desktop client with media controls.",
       "category": "Audio"
     },
     "Veeam Agent": {
       "method": "vendor",
       "core": true,
       "login": false,
-      "description": "System image backup",
+      "description": "Back up files or system volumes and recover data from backup images.",
       "category": "Backup and Recovery"
     },
     "LatencyMon": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Latency analysis",
+      "description": "Investigate audio dropouts by measuring driver and system latency.",
       "category": "Diagnostics"
     },
     "CapFrameX": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Frame time analysis",
+      "description": "Capture frame times and compare gaming performance across repeated runs.",
       "category": "Diagnostics"
     },
     "Elgato 4K Capture Utility": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Capture card recording",
+      "description": "Configure supported Elgato capture cards and check incoming video signals.",
       "function": "Capture",
       "category": "Recording and Streaming"
     },
@@ -231,7 +231,7 @@
       "method": "steam",
       "core": false,
       "login": false,
-      "description": "VR runtime",
+      "description": "Run compatible VR headsets and launch SteamVR games.",
       "requires": [
         "Steam"
       ],
@@ -241,7 +241,7 @@
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Media processing",
+      "description": "Convert, trim and inspect audio or video from the command line.",
       "startupSupported": false,
       "category": "Media"
     },
@@ -249,7 +249,7 @@
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Python package management",
+      "description": "Manage Python packages, virtual environments and project dependencies.",
       "startupSupported": false,
       "category": "Development"
     },
@@ -257,7 +257,7 @@
       "method": "portable",
       "core": false,
       "login": false,
-      "description": "3D print slicing",
+      "description": "Slice models using Prusa printer presets and export printer instructions.",
       "function": "Slicing",
       "category": "3D Printing"
     },
@@ -265,7 +265,7 @@
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Hardware sensors",
+      "description": "Inspect hardware sensors, temperatures, clocks and power readings.",
       "function": "Hardware information",
       "category": "Diagnostics"
     },
@@ -273,7 +273,7 @@
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Processor information",
+      "description": "Identify the CPU, motherboard and memory configuration.",
       "function": "Hardware information",
       "category": "Diagnostics"
     },
@@ -281,7 +281,7 @@
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Graphics information",
+      "description": "Inspect graphics hardware, video memory, driver information and sensor readings.",
       "function": "Hardware information",
       "category": "Diagnostics"
     },
@@ -289,28 +289,28 @@
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Disk health",
+      "description": "Read drive health indicators, temperatures and available SMART data.",
       "category": "Diagnostics"
     },
     "CrystalDiskMark": {
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Disk benchmark",
+      "description": "Benchmark storage read and write speeds with temporary test files.",
       "category": "Diagnostics"
     },
     "Sysinternals Suite": {
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "System diagnostics",
+      "description": "Inspect processes, startup entries, file activity and network connections.",
       "category": "System Utilities"
     },
     "Restic": {
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "File backup",
+      "description": "Create encrypted, versioned file backups and restore selected files.",
       "startupSupported": false,
       "category": "Backup and Recovery"
     }

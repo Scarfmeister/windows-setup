@@ -2,46 +2,55 @@
   "applications": {
     "title": "Applications",
     "category": "Software",
-    "short": "Choose installation and sign-in preferences. Default manages the shared inventory. Exclusion never removes software."
+    "short": "Choose what to install and what starts at sign-in. Switch to Default to edit the shared catalog.",
+    "tooltip": "A dash follows Default. A checked or empty box pins this PC to Yes or No, even if Default changes."
   },
   "windows": {
     "title": "Windows",
     "category": "Operating system",
-    "short": "Edit desktop preferences, privacy and optional features. Machine roles stay with the computer."
+    "short": "Set desktop preferences, optional features and cleanup rules. Review protected components before changing lists.",
+    "tooltip": "Open a setting to see its value. Use Default to edit the shared policy or select a computer to override it."
   },
   "network": {
-    "title": "Network & storage",
+    "title": "Network and storage",
     "category": "Connectivity",
-    "short": "Plan access and mappings. Set storage per computer and enter real destinations on the Private page."
+    "short": "Choose remote access roles, drive mappings and the folder to share.",
+    "tooltip": "Set connection rules here. Supply account names, network ranges and volume IDs on the Private page."
   },
   "maintenance": {
     "title": "Maintenance",
     "category": "Operations",
-    "short": "Set update timing, backup coverage, checks and reporting. No tasks are scheduled."
+    "short": "Plan update timing, recurring checks, backups and alerts.",
+    "tooltip": "Separate automatic repairs from items that need review. Saving a schedule does not start a task."
   },
   "media": {
-    "title": "Setup media",
+    "title": "Installation media",
     "category": "Preparation",
-    "short": "Review future media and cache preferences. No installation media is written."
+    "short": "Plan the USB layout and the local copy used after installation.",
+    "tooltip": "Review disk selection, cache space and verification. This page does not write to a USB drive."
   },
   "review": {
-    "title": "Review changes",
+    "title": "Review",
     "category": "Validation",
-    "short": "Compare desired values and inspect exact public file changes before saving."
+    "short": "Check the file diff and compare the resulting settings before saving.",
+    "tooltip": "Use Overrides to see explicit choices, even when they match Default. Compare shows differences between drafts."
   },
   "git": {
     "title": "Git",
     "category": "Publication",
-    "short": "Review saved public paths, commit your selection and inspect outgoing commits before pushing."
+    "short": "Review saved public files, commit selected changes locally and push when ready.",
+    "tooltip": "Save edits first. Check the destination branch and every outgoing commit before publishing."
   },
   "private": {
-    "title": "Private configuration",
+    "title": "Private inputs",
     "category": "Local only",
-    "short": "Store site or computer inputs outside Git. Use references or prompts for credentials."
+    "short": "Enter local details for all PCs or one computer. Choose Ask at install for values you cannot supply now.",
+    "tooltip": "Save private writes local files outside normal Git tracking. These files are not encrypted. Never enter passwords."
   },
   "readiness": {
     "title": "Installation readiness",
     "category": "Configuration only",
-    "short": "Check missing inputs and dependencies for this computer. Deployment and USB creation are unavailable."
+    "short": "Find missing inputs and see which questions remain for installation.",
+    "tooltip": "Readiness checks the plan only. It does not inspect hardware, install Windows or confirm a successful deployment."
   }
 }

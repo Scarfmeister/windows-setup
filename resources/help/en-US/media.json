@@ -1,42 +1,50 @@
 {
   "media.source": {
-    "title": "Source",
+    "title": "Installation source",
     "category": "media",
-    "short": "Keep the installation media source explicit."
+    "short": "Use official Microsoft Windows 11 installation media.",
+    "tooltip": "Keep the original media separate from profile files so you can refresh settings independently."
   },
   "media.manualDiskSelection": {
-    "title": "Manual Disk Selection",
+    "title": "Select disk manually",
     "category": "media",
-    "short": "Preserve manual disk selection."
+    "short": "Require a person to choose the Windows installation disk.",
+    "tooltip": "Verify the model, capacity and partitions before continuing. This safeguard stays enabled."
   },
   "media.payload": {
-    "title": "Payload",
+    "title": "USB setup folder",
     "category": "media",
-    "short": "Choose a folder name for the setup payload."
+    "short": "Name the folder that holds the setup scripts and profiles.",
+    "tooltip": "Enter one folder name without a drive letter. Keep the Windows installation files separate."
   },
   "media.localRoot": {
-    "title": "Local Root",
+    "title": "Local setup folder",
     "category": "media",
-    "short": "Specify a protected absolute cache path."
+    "short": "Choose where to keep the verified setup files after installation.",
+    "tooltip": "Use a protected local folder that remains available when the USB drive is removed."
   },
   "media.cacheMedia": {
-    "title": "Cache Media",
+    "title": "Cache Windows media",
     "category": "media",
-    "short": "Request a local media cache when space permits."
+    "short": "Keep installation files locally for rebuilding a USB drive.",
+    "tooltip": "Check free space first. Keep another copy because reinstalling Windows can erase the local cache."
   },
   "media.verifyBeforePromotion": {
-    "title": "Verify Before Promotion",
+    "title": "Verify before switching",
     "category": "media",
-    "short": "Require verification before promoting replacement media."
+    "short": "Check a staged release before making it the active copy.",
+    "tooltip": "This check is mandatory. Retain the working copy if verification fails."
   },
   "media.allowAutomaticGitPull": {
-    "title": "Allow Automatic Git Pull",
+    "title": "Automatic Git pull",
     "category": "media",
-    "short": "Keep automatic Git pulls disabled."
+    "short": "Keep unattended downloads of repository changes disabled.",
+    "tooltip": "Review a release before using its scripts for maintenance. A new commit alone does not authorize execution."
   },
   "media.keepPrevious": {
-    "title": "Keep Previous",
+    "title": "Keep previous release",
     "category": "media",
-    "short": "Retain the previous payload for recovery."
+    "short": "Retain the last working setup files for rollback.",
+    "tooltip": "Allow space for two releases. Rolling back setup files cannot restore deleted personal data."
   }
 }

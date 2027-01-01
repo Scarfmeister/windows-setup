@@ -1,142 +1,171 @@
 {
   "network.sshClient": {
-    "title": "Ssh Client",
+    "title": "SSH client",
     "category": "network",
-    "short": "Include an outbound Secure Shell client."
+    "short": "Connect from this PC to a remote command line over SSH.",
+    "tooltip": "Enable for server administration. Incoming SSH connections require the separate SSH server role."
   },
   "network.rdpClient": {
-    "title": "Rdp Client",
+    "title": "Remote Desktop client",
     "category": "network",
-    "short": "Include an outbound Remote Desktop client."
+    "short": "Open a graphical session on another computer.",
+    "tooltip": "Choose this to connect out. The remote computer must allow Remote Desktop connections."
   },
   "network.hostScope": {
-    "title": "Host Scope",
+    "title": "Inbound network scope",
     "category": "network",
-    "short": "Restrict host access to explicitly trusted private networks."
+    "short": "Restrict incoming access to trusted addresses on private networks.",
+    "tooltip": "This policy is fixed. Enter trusted network ranges under Private before enabling a host role."
   },
   "network.sshKeysOnly": {
-    "title": "Ssh Keys Only",
+    "title": "SSH key authentication",
     "category": "network",
-    "short": "Test keys and alternate access before restricting authentication."
+    "short": "Require a key for incoming SSH sessions.",
+    "tooltip": "Verify key login in a second session before relying on it. Keep the private key on the connecting device."
   },
   "network.rdpNla": {
-    "title": "Rdp Nla",
+    "title": "Network Level Authentication",
     "category": "network",
-    "short": "Keep Network Level Authentication required."
+    "short": "Require authentication before opening a Remote Desktop session.",
+    "tooltip": "This safeguard is fixed. Check that the connecting client supports Network Level Authentication."
   },
   "network.inboundStartup": {
-    "title": "Inbound Startup",
+    "title": "Inbound service startup",
     "category": "network",
-    "short": "Choose how enabled inbound services should start."
+    "short": "Choose when enabled remote access services start.",
+    "tooltip": "Choose automatic for access after a restart before local sign-in. Manual startup can require someone at the PC."
   },
   "network.driveContext": {
-    "title": "Drive Context",
+    "title": "Drive mapping session",
     "category": "network",
-    "short": "Keep mappings in the interactive user session."
+    "short": "Map network drives for the signed-in user.",
+    "tooltip": "Background tasks can run under a different account. Give them the network path and appropriate permissions."
   },
   "network.persistent": {
-    "title": "Persistent",
+    "title": "Reconnect network drives",
     "category": "network",
-    "short": "Request persistent mappings between sign-ins."
+    "short": "Request reconnection of mapped drives at sign-in.",
+    "tooltip": "If the NAS is offline, a saved drive may remain unavailable until the server returns."
   },
   "network.includeSelf": {
-    "title": "Include Self",
+    "title": "Map the local share too",
     "category": "network",
-    "short": "Include the host when mapping its own shared folder."
+    "short": "Use the same network drive letter on the PC hosting the share.",
+    "tooltip": "Enable to keep paths consistent across PCs. The host also needs permission to access its share."
   },
   "network.drives": {
-    "title": "Drives",
+    "title": "Network drive letters",
     "category": "network",
-    "short": "Map unique letters to private site references."
+    "short": "Assign each letter to a private network path field.",
+    "tooltip": "B typically points to backups, L to the shared PC folder and N to NAS files. Set actual paths under Private.",
+    "extended": "A computer override replaces the whole mapping. Retain each letter you still need."
   },
   "network.share.owner": {
-    "title": "Share / Owner",
+    "title": "File share host",
     "category": "network.share",
-    "short": "Identify the computer responsible for hosting the share."
+    "short": "Choose the computer responsible for publishing the shared folder.",
+    "tooltip": "Match the profile name and enable its host role. Review the private share path after a rename."
   },
   "network.share.name": {
-    "title": "Share / Name",
+    "title": "Shared folder name",
     "category": "network.share",
-    "short": "Specify a share name matching the private command destination."
+    "short": "Enter the single name other PCs see on the network.",
+    "tooltip": "Use only the final share name. Set the local folder and full network path in their separate fields."
   },
   "network.share.path": {
-    "title": "Share / Path",
+    "title": "Local folder to share",
     "category": "network.share",
-    "short": "Place the share on existing storage owned by the host."
+    "short": "Choose the folder on the host that other PCs may access.",
+    "tooltip": "Use a dedicated folder on the intended volume. Avoid sharing a drive root or a folder containing credentials."
   },
   "network.share.guest": {
-    "title": "Share / Guest",
+    "title": "Guest access",
     "category": "network.share",
-    "short": "Keep unauthenticated guest access disabled."
+    "short": "Require an authorized account to open the shared folder.",
+    "tooltip": "Guest access stays disabled. Specify permitted accounts in Private and verify folder permissions."
   },
   "site.backupUNC": {
-    "title": "Backup UNC",
+    "title": "Backup network path",
     "category": "site",
-    "short": "Private UNC destination for backup tasks."
+    "short": "Enter the full UNC path to the backup share.",
+    "tooltip": "Use the server and share name rather than a mapped drive. Keep credentials out of this path."
   },
   "site.commandUNC": {
-    "title": "Command UNC",
+    "title": "Computer share path",
     "category": "site",
-    "short": "Private UNC destination matching the owner's share."
+    "short": "Enter the UNC path to the folder published by the designated PC.",
+    "tooltip": "Match the host and share name in Network. Use the same path on the host if self-mapping is enabled."
   },
   "site.nasUNC": {
-    "title": "Nas UNC",
+    "title": "General NAS path",
     "category": "site",
-    "short": "Private UNC destination for general NAS storage."
+    "short": "Enter the UNC path for shared files on the NAS.",
+    "tooltip": "Use the general file share for everyday storage. Check the backup destination separately."
   },
   "site.trustedCidrs": {
-    "title": "Trusted Cidrs",
+    "title": "Trusted networks",
     "category": "site",
-    "short": "Use private CIDR ranges. Empty scopes leave access unresolved."
+    "short": "Enter one authorized network range per line in CIDR form.",
+    "tooltip": "Limit inbound access to the smallest required ranges. Verify the subnet before approving remote access."
   },
   "site.sshUsers": {
-    "title": "Ssh Users",
+    "title": "SSH accounts",
     "category": "site",
-    "short": "List named accounts authorized for SSH."
+    "short": "List accounts allowed to open a shell on this PC, one per line.",
+    "tooltip": "Use account names only. Configure keys separately and keep private keys out of the editor."
   },
   "site.rdpUsers": {
-    "title": "Rdp Users",
+    "title": "Remote Desktop accounts",
     "category": "site",
-    "short": "List named Remote Desktop users."
+    "short": "List accounts allowed to sign in remotely, one per line.",
+    "tooltip": "Choose only users who need a graphical session. Never enter a password here."
   },
   "site.shareUsers": {
-    "title": "Share Users",
+    "title": "File share accounts",
     "category": "site",
-    "short": "List individual accounts approved for sharing."
+    "short": "List accounts that need access to the published folder, one per line.",
+    "tooltip": "Check both share and file permissions. This list does not grant remote desktop access."
   },
   "site.storageVolumeId": {
-    "title": "Storage Volume Id",
+    "title": "Storage volume ID",
     "category": "site",
-    "short": "Identify existing storage on the correct computer."
+    "short": "Identify the existing data volume independently of its drive letter.",
+    "tooltip": "Use a computer-specific value. If uncertain, ask at installation and verify the disk before assigning a letter."
   },
   "site.prompt": {
-    "title": "Prompt",
+    "title": "Ask at installation",
     "category": "site",
-    "short": "Request explicit prompts during installation."
+    "short": "Defer these private fields until setup instead of saving their values.",
+    "tooltip": "A computer prompt takes precedence over a common value. Use common site to restore inheritance."
   },
   "site.backupCredential": {
-    "title": "Backup Credential",
+    "title": "Backup credential reference",
     "category": "site",
-    "short": "Use a non-secret reference label or request a prompt."
+    "short": "Enter a non-secret label for the backup credential or ask at installation.",
+    "tooltip": "Never enter a password, token or key. A reference identifies a credential that must be supplied separately."
   },
   "machine.hostShare": {
-    "title": "Host Share",
+    "title": "Host the shared folder",
     "category": "machine",
-    "short": "Mark the owner computer of the shared folder."
+    "short": "Publish the designated folder from this computer.",
+    "tooltip": "Enable only on the named share host. Other computers can map the drive without hosting a folder."
   },
   "machine.sshServer": {
-    "title": "Ssh Server",
+    "title": "SSH server",
     "category": "machine",
-    "short": "Request inbound SSH with trusted networks and authorized users."
+    "short": "Allow approved users to open an incoming SSH session.",
+    "tooltip": "Set trusted networks, SSH users and the sign-in method. Client-only PCs can leave this off."
   },
   "machine.rdpHost": {
-    "title": "Rdp Host",
+    "title": "Remote Desktop host",
     "category": "machine",
-    "short": "Request inbound Remote Desktop with authorized users."
+    "short": "Allow approved users to open a graphical session on this PC.",
+    "tooltip": "Check the target edition, trusted networks and user list. For access before sign-in, plan automatic service startup."
   },
   "machine.localLlm": {
-    "title": "Local Llm",
+    "title": "Local language model",
     "category": "machine",
-    "short": "Record participation in the optional local model experiment."
+    "short": "Reserve this PC for optional local model testing.",
+    "tooltip": "Leave off for a standard desktop. This flag does not download models or start a container."
   }
 }

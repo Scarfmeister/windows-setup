@@ -474,6 +474,7 @@ class Applications(QWidget):
                 rows.append(row)
                 sections.append(a["category"])
                 tips[key, 0] = details("applications", key) or desc
+                tips[key, 7] = tips[key, 0] if desc == entry("applications", key).get("short") else desc
                 for col in (1, 3):
                     if col == 3 and not a["supported"]:
                         continue

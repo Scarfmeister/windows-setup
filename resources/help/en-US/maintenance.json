@@ -1,117 +1,141 @@
 {
   "maintenance.updates.notifyBeforeDownload": {
-    "title": "Updates / Notify Before Download",
+    "title": "Notify before download",
     "category": "maintenance.updates",
-    "short": "Request notification before downloading updates."
+    "short": "Request a prompt before Windows downloads updates.",
+    "tooltip": "Choose this to review timing on a busy PC. Separate policies govern security definitions and restarts."
   },
   "maintenance.updates.activeHoursLocal": {
-    "title": "Updates / Active Hours Local",
+    "title": "Active hours",
     "category": "maintenance.updates",
-    "short": "Enter local start and end hours. Overnight ranges are valid."
+    "short": "Set the local hours when Windows should avoid automatic restarts.",
+    "tooltip": "Enter start and end hours from 0 to 23. A start of 10 and end of 4 runs through midnight.",
+    "extended": "Choose a window supported by the target Windows build. Update deadlines can still require a restart."
   },
   "maintenance.updates.excludeQualityUpdateDrivers": {
-    "title": "Updates / Exclude Quality Update Drivers",
+    "title": "Driver updates",
     "category": "maintenance.updates",
-    "short": "Choose whether quality updates should exclude drivers."
+    "short": "Exclude driver updates from regular Windows quality updates.",
+    "tooltip": "Enable if you test GPU or audio drivers separately. Check other driver sources after feature upgrades."
   },
   "maintenance.updates.featureDeferralDays": {
-    "title": "Updates / Feature Deferral Days",
+    "title": "Feature update delay",
     "category": "maintenance.updates",
-    "short": "Set the feature update delay in days. Zero means no delay."
+    "short": "Defer major Windows releases by 0 to 365 days.",
+    "tooltip": "Use zero for no extra delay. This preference does not defer monthly security fixes."
   },
   "maintenance.updates.restart": {
-    "title": "Updates / Restart",
+    "title": "Restart approval",
     "category": "maintenance.updates",
-    "short": "Keep restart approval explicit."
+    "short": "Require approval before maintenance requests a restart.",
+    "tooltip": "This fixed rule covers planned maintenance. Windows can still enforce its own restart deadlines."
   },
   "maintenance.updates.defender": {
-    "title": "Updates / Defender",
+    "title": "Defender updates",
     "category": "maintenance.updates",
-    "short": "Retain automatic Defender updates."
+    "short": "Keep automatic security intelligence updates enabled.",
+    "tooltip": "This setting stays automatic even when other updates require review."
   },
   "maintenance.audit.daily": {
-    "title": "Audit / Daily",
+    "title": "Daily checks",
     "category": "maintenance.audit",
-    "short": "List checks planned for each day."
+    "short": "List conditions that need a quick check each day.",
+    "tooltip": "Add one check per line. Include backup failures and settings that frequently change after sign-in."
   },
   "maintenance.audit.weekly": {
-    "title": "Audit / Weekly",
+    "title": "Weekly checks",
     "category": "maintenance.audit",
-    "short": "List checks planned for each week."
+    "short": "List items to inspect during a weekly maintenance window.",
+    "tooltip": "Include startup entries, services and pending software updates. Review unexpected changes before removing anything."
   },
   "maintenance.audit.afterBuildChange": {
-    "title": "Audit / After Build Change",
+    "title": "After a Windows build change",
     "category": "maintenance.audit",
-    "short": "Choose review scope after a Windows build change."
+    "short": "Choose a full audit or a review after a Windows upgrade.",
+    "tooltip": "A full check can identify restored apps and reset preferences. Review findings before making repairs."
   },
   "maintenance.audit.monthly": {
-    "title": "Audit / Monthly",
+    "title": "Monthly checks",
     "category": "maintenance.audit",
-    "short": "List monthly checks such as performance review."
+    "short": "List measurements to compare with the previous month.",
+    "tooltip": "Use repeatable conditions for idle CPU, memory or startup measurements. Avoid collecting a baseline while recording."
   },
   "maintenance.audit.quarterly": {
-    "title": "Audit / Quarterly",
+    "title": "Quarterly checks",
     "category": "maintenance.audit",
-    "short": "List quarterly checks such as restore testing."
+    "short": "List recovery and maintenance tasks to repeat every three months.",
+    "tooltip": "Include a test restore to a separate folder. Open the restored file and check its contents."
   },
   "maintenance.enforce": {
-    "title": "Enforce",
+    "title": "Automatic repairs",
     "category": "maintenance",
-    "short": "List preferences intended for future enforcement."
+    "short": "List settings approved for future automatic correction.",
+    "tooltip": "Limit this list to reversible changes with known values. Move uncertain changes to manual review."
   },
   "maintenance.review": {
-    "title": "Review",
+    "title": "Manual review",
     "category": "maintenance",
-    "short": "List changes requiring human review."
+    "short": "List changes that need a decision before repair.",
+    "tooltip": "Include unfamiliar services and reinstalled sync clients. Verify local copies of synced files before removal."
   },
   "maintenance.backup.destination": {
-    "title": "Backup / Destination",
+    "title": "Backup destination",
     "category": "maintenance.backup",
-    "short": "Use a private UNC reference for backup tasks."
+    "short": "Choose which private network path will receive backups.",
+    "tooltip": "Set the matching path under Private. Verify that the backup account can write there without a mapped drive."
   },
   "maintenance.backup.dailyImage": {
-    "title": "Backup / Daily Image",
+    "title": "Daily system image",
     "category": "maintenance.backup",
-    "short": "Request a daily system image."
+    "short": "Include a daily image backup for recovery after a disk failure.",
+    "tooltip": "Check available storage and recovery media. Test restoring individual files separately."
   },
   "maintenance.backup.fileIntervalHours": {
-    "title": "Backup / File Interval Hours",
+    "title": "File backup interval",
     "category": "maintenance.backup",
-    "short": "Specify the hours between file backups."
+    "short": "Choose how many hours to wait between file backups, from 1 to 168.",
+    "tooltip": "A shorter interval reduces work at risk between successful backups. Check network and storage load."
   },
   "maintenance.backup.include": {
-    "title": "Backup / Include",
+    "title": "Files to back up",
     "category": "maintenance.backup",
-    "short": "List data categories to retain in backups."
+    "short": "List files and folders that would be difficult to recreate.",
+    "tooltip": "Include project files, game saves and custom presets. Check for data outside the main user folders."
   },
   "maintenance.backup.exclude": {
-    "title": "Backup / Exclude",
+    "title": "Backup exclusions",
     "category": "maintenance.backup",
-    "short": "List omitted categories without overlapping included categories."
+    "short": "List data to skip during file backups.",
+    "tooltip": "Exclude replaceable downloads and caches. Check for local saves or custom mods inside game folders first."
   },
   "maintenance.report.local": {
-    "title": "Report / Local",
+    "title": "Local report format",
     "category": "maintenance.report",
-    "short": "Choose the format for local reports."
+    "short": "Choose JSON for automated processing or text for reading directly.",
+    "tooltip": "Use JSON if a future dashboard will read the report. Review exported content before sharing it."
   },
   "maintenance.report.homeAssistant": {
-    "title": "Report / Home Assistant",
+    "title": "Home Assistant reporting",
     "category": "maintenance.report",
-    "short": "Request a Home Assistant summary without private details."
+    "short": "Plan to display maintenance status in Home Assistant.",
+    "tooltip": "This preference does not connect to a dashboard. Keep integration credentials outside public settings."
   },
   "maintenance.report.discord": {
-    "title": "Report / Discord",
+    "title": "Discord notifications",
     "category": "maintenance.report",
-    "short": "Request reporting without entering tokens here."
+    "short": "Plan to send maintenance summaries to Discord.",
+    "tooltip": "Enable attention-only reporting to reduce noise. Never put a webhook URL in a public profile."
   },
   "maintenance.report.attentionOnly": {
-    "title": "Report / Attention Only",
+    "title": "Only report problems",
     "category": "maintenance.report",
-    "short": "Limit notifications to actionable findings."
+    "short": "Suppress routine notifications when no action is required.",
+    "tooltip": "Enable to reserve alerts for issues such as failed backups. Check the local report for routine results."
   },
   "maintenance.report.deduplicate": {
-    "title": "Report / Deduplicate",
+    "title": "Suppress repeat alerts",
     "category": "maintenance.report",
-    "short": "Avoid repeating unchanged findings."
+    "short": "Avoid sending the same unresolved finding on every check.",
+    "tooltip": "Use with attention-only reporting to highlight new or changed problems."
   }
 }
