@@ -2,7 +2,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget, QLabel, QLineEdit, QListWidget, QListWidgetItem, QSplitter
 
 from .views import layout, combo, button, viewer, confirm
-from .repository import Repository, profile_path
+from .repository import Repository
+from .publication import public_path, guard_public
 
 
 class GitView(QWidget):
@@ -55,23 +56,30 @@ class GitView(QWidget):
             status = repo.status()
             branch = repo.branch()
             self.branch.setText(branch)
+            try:
+                ahead = repo.run("rev-list", "--count", "@{upstream}..HEAD").strip() + " ahead of cached upstream"
+            except ValueError:
+                count = repo.run("rev-list", "--count", "HEAD", "--not", "--remotes").strip()
+                ahead = f"{count} local only · no tracked upstream"
             self.summary.setText(f"{branch or 'Detached HEAD'}   •   {len(status)} changes   •   "
-                                 "Index / worktree status. Only profile files can be checked.")
+                                 "Index / worktree status. Check approved public files only.")
             self.remote.addItems(repo.remotes())
             if not self.remote.count():
                 self.destination.setText("No remote configured. Local commits are available.")
             self.commit_button.setEnabled(bool(branch))
             for path, code in status.items():
+                if path.casefold().startswith("local/"):
+                    continue
                 item = QListWidgetItem(f"{code}   {path}")
                 item.setToolTip(path)
                 try:
-                    profile_path(self.window.root, path)
+                    public_path(self.window.root, path)
                     item.setData(Qt.UserRole, path)
                     item.setCheckState(Qt.Unchecked)
                 except ValueError:
                     item.setFlags(Qt.NoItemFlags)
                 self.files.addItem(item)
-            self.window.git_label.setText(f"{branch or 'Detached'}  ·  {len(status)} changed")
+            self.window.git_label.setText(f"{branch or 'Detached'}  ·  {len(status)} awaiting commit\n{ahead}")
         except (ValueError, OSError) as error:
             self.summary.setText(str(error))
             self.window.git_label.setText("Local files only")
@@ -96,6 +104,10 @@ class GitView(QWidget):
         paths = [self.files.item(i).data(Qt.UserRole) for i in range(self.files.count())
                  if self.files.item(i).checkState() == Qt.Checked]
         msg = self.message.text().strip()
+        try:
+            guard_public(self.window.root, msg, self.window.ws.private.values())
+        except ValueError as error:
+            return self.window.error(error)
         if not msg:
             return self.window.error("Enter a commit message.")
         def reviewed(review):

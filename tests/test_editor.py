@@ -265,7 +265,7 @@ class Desktop(Fixture):
         for width, height in [(900, 580), (1920, 1080), (3440, 1440)]:
             w.resize(width, height)
             w.toggle()
-            for i in range(7):
+            for i in range(9):
                 w.nav.setCurrentRow(i)
                 self.app.processEvents()
                 self.assertLessEqual(w.save.geometry().right(), w.width())
@@ -338,6 +338,136 @@ class Desktop(Fixture):
         with patch("editor.window.QFileDialog.getSaveFileName", return_value=(str(export), "")):
             w.export()
         self.assertEqual(read(export), w.current)
+
+    def test_default_controls_keyboard_promotion_and_draft_switch(self):
+        w = self.window
+        self.assertEqual(w.selector.itemText(0), "Default")
+        w.nav.setCurrentRow(1)
+        w.query.setText("windows.longPaths")
+        g = w.grid
+        self.assertEqual(g.item(0, 1).checkState(), Qt.PartiallyChecked)
+        for state, value in ((Qt.Checked, True), (Qt.Unchecked, False), (Qt.PartiallyChecked, None)):
+            g.setCurrentCell(0, 1)
+            QTest.keyClick(g, Qt.Key_Space)
+            self.wait()
+            self.assertEqual(g.item(0, 1).checkState(), state)
+            self.assertIs(w.doc.data["settings"].get("windows", {}).get("longPaths"), value)
+        w.change(setting, "windows.longPaths", False)
+        self.wait()
+        g.selectRow(0)
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            w.promote_selected()
+            self.wait()
+        self.assertTrue(w.shared)
+        self.assertFalse(g.item(0, 1).flags() & Qt.ItemIsUserTristate)
+        self.assertFalse(w.current["settings"]["windows"]["longPaths"])
+        self.assertIn("Unsaved", w.pending.text())
+        with self.assertRaises(ValueError):
+            w.rename()
+        w.selector.setCurrentText("TheCommandScarf")
+        w.switch()
+        self.wait()
+        self.assertFalse(w.doc.data["settings"]["windows"]["longPaths"])
+        self.assertTrue(w.ws.default.dirty)
+        self.assertTrue(w.doc.dirty)
+        with patch("editor.window.impact_dialog", return_value=True):
+            w.save_scope("all")
+            self.wait()
+        self.assertFalse(w.ws.dirty)
+        self.assertEqual(w.current, plan(self.root, "TheCommandScarf"))
+
+    def test_categories_mouse_group_and_large_wrapped_table(self):
+        w = self.window
+        apps = w.apps
+        apps.category.setCurrentText("Gaming")
+        self.assertGreater(apps.grid.rowCount(), 0)
+        self.assertLess(apps.grid.rowCount(), 42)
+        apps.category.setCurrentIndex(0)
+        apps.query.setText("Voice and text")
+        g = apps.grid
+        self.assertEqual(g.key(0), "Discord")
+        item = g.item(0, 3)
+        rect = g.visualItemRect(item)
+        pos = rect.center()
+        pos.setX(rect.left() + 9)
+        QTest.mouseClick(g.viewport(), Qt.LeftButton, Qt.NoModifier, pos)
+        self.wait()
+        self.assertTrue(w.doc.data["loginOverrides"]["Discord"])
+        self.assertNotIn("Discord", w.doc.data["add"])
+        apps.query.clear()
+        apps.group.setChecked(True)
+        self.assertTrue(g.groups)
+        g.group_click(0, 0)
+        self.assertTrue(g.isRowHidden(1))
+        apps.group.setChecked(False)
+        rows = [dict(w.current["applications"][0], id=f"App{i}", displayName=f"App{i}",
+                     description="First line\n" + "Long description " * 20) for i in range(300)]
+        apps.load(dict(applications=rows, overlaps=[]))
+        self.assertEqual(g.rowCount(), 300)
+        g.setCurrentCell(0, 0)
+        g.toggle_row()
+        self.assertGreater(g.rowHeight(0), 32)
+        previous = g.rowHeight(0)
+        g.setColumnWidth(7, 130)
+        QTest.qWait(250)
+        self.assertGreater(g.rowHeight(0), previous)
+        w.resize_rows("Comfortable")
+        self.assertLessEqual(g.rowHeight(0), 65)
+        w.remember()
+        self.assertEqual(read(self.root / "local/preferences.json")["density"], "Comfortable")
+
+    def test_private_and_readiness_controls(self):
+        w = self.window
+        w.nav.setCurrentRow(7)
+        p = w.private
+        p.scope.setCurrentIndex(1)
+        p.load()
+        mode, value = p.inputs["backupCredential"]
+        mode.setCurrentIndex(2)
+        self.assertIn("Private edits pending", w.pending.text())
+        with patch("editor.window.confirm", return_value=True):
+            w.save_scope("private")
+            self.wait()
+        self.assertFalse(w.ws.private_dirty)
+        w.nav.setCurrentRow(8)
+        row = next(i for i in range(w.ready.grid.rowCount()) if w.ready.grid.key(i) == "backupCredential")
+        self.assertEqual(w.ready.grid.item(row, 1).text(), "During installation")
+        file = self.root.parent / "checklist.txt"
+        with patch("editor.window.QFileDialog.getSaveFileName", return_value=(str(file), "")):
+            w.checklist()
+        self.assertIn("backupCredential", file.read_text(encoding="utf-8"))
+        w.ready.jump(row, 0)
+        self.assertEqual(w.nav.currentRow(), 7)
+
+    def test_inventory_dialog_and_default_application_checks(self):
+        from editor.pages import InventoryDialog
+        from editor.workspace import shared_app
+        w = self.window
+        w.selector.setCurrentIndex(0)
+        w.switch()
+        self.wait()
+        g = w.apps.grid
+        self.assertFalse(g.item(0, 1).flags() & Qt.ItemIsUserTristate)
+        w.apps.query.setText("Discord")
+        g.setCurrentCell(0, 3)
+        QTest.keyClick(g, Qt.Key_Space)
+        self.wait()
+        self.assertTrue(w.ws.shared["applications"]["apps"]["Discord"]["login"])
+        dialog = InventoryDialog(w, "Discord", copy=True)
+        dialog.inputs["id"].setText("ChatFixture")
+        dialog.inputs["displayName"].setText("Test chat")
+        dialog.inputs["category"].setCurrentText("New category")
+        dialog.submit()
+        w.change(shared_app, dialog.ident, dialog.record)
+        self.wait()
+        w.apps.query.clear()
+        w.apps.category.setCurrentText("New category")
+        self.assertEqual(g.key(0), "ChatFixture")
+        g.selectRow(0)
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            w.inventory("Remove")
+            self.wait()
+        self.assertNotIn("ChatFixture", w.ws.shared["applications"]["apps"])
 
     def test_git_buttons_in_disposable_checkout(self):
         w = self.window

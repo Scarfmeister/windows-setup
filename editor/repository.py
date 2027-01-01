@@ -5,7 +5,9 @@ import os
 import re
 import subprocess
 
-from .model import HIDDEN, difference, target, validate
+from .model import HIDDEN, difference
+from .workspace import resolve
+from .publication import public_path, guard_public, check_blob, SHARED_PATHS
 
 
 @dataclass(frozen=True)
@@ -24,12 +26,6 @@ class Outgoing:
     head: str
     base: str
     history: str
-
-
-def profile_path(root: Path, path: str) -> Path:
-    if not re.fullmatch(r"profiles/[A-Za-z0-9-]{1,15}\.json", path):
-        raise ValueError("Only reviewed profiles can be published. Unexpected path: " + path)
-    return target(root, Path(path).stem)
 
 
 class Repository:
@@ -78,31 +74,65 @@ class Repository:
             raise ValueError("Use one remote URL without embedded credentials, query or fragment.")
         return urls[0]
 
+    def validate_tree(self, revision, changes):
+        # Resolve the exact selected paths over committed files. Unselected
+        # working-tree changes must not make a broken selection look valid.
+        files = set(self.run("ls-tree", "-r", "--name-only", revision, "--", "config", "profiles").splitlines())
+        files.update(changes)
+        shared, pcs = {}, {}
+        for path in sorted(files):
+            if path not in SHARED_PATHS and not path.startswith("profiles/"):
+                continue
+            public_path(self.root, path)
+            if path in changes:
+                raw = changes[path]
+                if raw is None:
+                    if path in SHARED_PATHS:
+                        raise ValueError("Cannot delete required shared configuration.")
+                    continue
+            else:
+                raw = self.run("show", revision + ":" + path, binary=True)
+            obj = check_blob(self.root, path, raw)
+            if path in SHARED_PATHS:
+                shared[Path(path).stem] = obj
+            else:
+                pcs[Path(path).stem] = obj
+        if len({n.casefold() for n in pcs}) != len(pcs):
+            raise ValueError("Computer names collide.")
+        if len(shared) != len(SHARED_PATHS) or not pcs:
+            raise ValueError("Incomplete configuration in the selected files.")
+        requests = [dict(template=True, shared=shared)]
+        requests.extend(dict(pc=pc, names=list(pcs), shared=shared, site={}, computer={}) for pc in pcs.values())
+        if any(result["errors"] for result in resolve(self.root, requests)):
+            raise ValueError("Selected public files do not resolve together. Review dependent changes.")
+
     def review(self, paths: list[str]) -> Review:
         if not paths:
-            raise ValueError("Select saved profile files first.")
+            raise ValueError("Select saved public files first.")
         status = self.status()
         if self.run("ls-files", "-u"):
             raise ValueError("Resolve conflicts in Git before committing.")
         head = self.run("rev-parse", "HEAD").strip()
         contents, patches = [], []
         for path in paths:
-            file = profile_path(self.root, path)
+            file = public_path(self.root, path)
             state = status.get(path, "")
             if not state or (state != "??" and state.strip() == state):
                 raise ValueError(f"{path} changed or partially staged. Reconcile in Git first.")
             content = file.read_bytes() if file.exists() else None
             if content is not None:
-                if validate(self.root, content)["profile"] != file.stem:
-                    raise ValueError("File name mismatch")
+                check_blob(self.root, path, content)
             contents.append(content)
             if state == "??":
                 patches.append(difference(b"", content, "/dev/null", path))
             else:
                 patches.append(self.run("diff", "--no-ext-diff", "--no-textconv", "HEAD", "--", path))
+        guard_public(self.root, "".join(patches))
+        self.validate_tree(head, dict(zip(paths, contents)))
         return Review(head, tuple(paths), "".join(patches), tuple(contents))
 
     def commit(self, review: Review, message: str) -> None:
+        guard_public(self.root, message)
         if not message.strip() or review != self.review(list(review.paths)):
             raise ValueError("Missing commit message or files changed. Review again.")
         # --only isolates the selected paths even with unrelated staged changes.
@@ -147,16 +177,17 @@ class Repository:
             paths = self.run("diff-tree", "--root", "-m", "--no-commit-id", "--no-renames",
                              "--name-only", "-r", "-z", sha).strip("\0").split("\0")
             title = self.run("show", "-s", "--format=%h %s", sha).strip()
+            guard_public(self.root, self.run("show", "-s", "--format=%B", sha))
             sections.append(title + "\n    " + "\n    ".join(paths))
             for path in set(filter(None, paths)):
-                profile_path(self.root, path)
+                public_path(self.root, path)
                 entry = self.run("ls-tree", sha, "--", path)
                 if entry:
                     if not entry.startswith("100644 "):
                         raise ValueError("Refusing executable or linked profile")
                     blob = self.run("show", f"{sha}:{path}", binary=True)
-                    if validate(self.root, blob)["profile"] != Path(path).stem:
-                        raise ValueError("Outgoing profile name mismatch")
+                    check_blob(self.root, path, blob)
+            self.validate_tree(sha, {})
         return Outgoing(remote, branch, dest, head, base, "\n".join(sections))
 
     def push(self, reviewed: Outgoing) -> None:
