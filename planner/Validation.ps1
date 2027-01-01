@@ -78,9 +78,12 @@ function Assert-Shape($Value, $Rule, $Path, [bool]$Partial=$false) {
         'version' { Test-Number $v 1 2 }
         'v1' { Test-Number $v 1 1 }
         'text' { Test-Text $v }
+        'description' { $v -is [string] -and $v.Trim().Length -gt 0 -and $v -notmatch '[\x00-\x08\x0b\x0c\x0e-\x1f]' }
+        'website' { (Test-Text $v) -and $v -match '^https://[a-z0-9.-]+(/[^\s?#]*)?$' }
+        'reference' { (Test-Text $v) -and $v -cmatch '^ref:[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$' }
         'nullable' { $null -eq $v -or (Test-Text $v) }
         'unc' { $null -eq $v -or ((Test-Text $v) -and $v -match '^\\\\[\w.-]+\\[^\\/:*?"<>|]+(\\[^\\/:*?"<>|]+)*$' -and $v -notmatch '\\\.\.?(\\|$)') }
-        'computer' { (Test-Text $v) -and $v -cmatch '^(?![0-9]+$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,13}[A-Za-z0-9])?$' -and $v -notmatch '^(con|aux|nul|prn|com\d|lpt\d)$' }
+        'computer' { (Test-Text $v) -and $v -cmatch '^(?![0-9]+$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,13}[A-Za-z0-9])?$' -and $v -notmatch '^(default|con|aux|nul|prn|com\d|lpt\d)$' }
         'letter' { $v -is [string] -and $v -cmatch '^[A-BD-Z]$' }
         'segment' { (Test-Text $v) -and $v -notmatch '[\\/:*?"<>|]|[. ]$' }
         'path' { (Test-Text $v) -and $v -match '^[a-z]:\\[^\\/:*?"<>|]+(\\[^\\/:*?"<>|]+)*$' -and $v -notmatch '\\\.\.?(\\|$)' }
@@ -95,7 +98,12 @@ function Assert-Shape($Value, $Rule, $Path, [bool]$Partial=$false) {
             foreach ($entry in $v.psobject.Properties) {
                 $p = "$Path.$($entry.Name)"
                 Assert-Shape $entry.Name text $p
-                if ($r -eq 'inventory') { Assert-Shape $entry.Value $schema.app $p }
+                if ($r -eq 'inventory') {
+                    if ($entry.Name -notmatch '^[\p{L}\p{N}][\p{L}\p{N} ._+#()-]{0,95}$' -or $entry.Name.Trim() -cne $entry.Name) {
+                        throw 'Invalid application ID'
+                    }
+                    Assert-Shape $entry.Value $schema.app $p
+                }
                 if ($r -eq 'logins') { Assert-Shape $entry.Value bool $p }
                 if ($r -eq 'drives') {
                     Assert-Shape $entry.Name letter $p

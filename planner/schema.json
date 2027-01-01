@@ -9,12 +9,14 @@
   },
   "site": {
     "backupUNC": "unc", "commandUNC": "unc", "nasUNC": "unc", "trustedCidrs": "cidrs",
-    "sshUsers": "accounts", "rdpUsers": "accounts", "shareUsers": "accounts", "storageVolumeId": "nullable"
+    "sshUsers": "accounts", "rdpUsers": "accounts", "shareUsers": "accounts", "storageVolumeId": "nullable",
+    "prompt": "list", "backupCredential": "reference"
   },
   "applications": {"version": "v1", "apps": "inventory", "explicitUninstall": "list"},
   "app": {
     "method": "winget|portable|steam|vendor", "core": "bool", "login": "bool",
-    "description": "?text", "package": "?text", "function": "?text", "update": "?text",
+    "displayName": "?text", "category": "?text", "website": "?website",
+    "description": "?description", "package": "?text", "function": "?text", "update": "?text",
     "startupSupported": "?bool", "requires": "?list", "settings": "?windows.powerToys.enabled|none"
   },
   "windows": {

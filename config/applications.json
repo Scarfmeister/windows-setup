@@ -5,196 +5,227 @@
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Browser and PDF viewer"
+      "description": "Browser and PDF viewer",
+      "category": "Internet"
     },
     "Discord": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Voice and text chat"
+      "description": "Voice and text chat",
+      "category": "Communication"
     },
     "PowerToys": {
       "method": "winget",
       "core": true,
       "login": true,
       "description": "Desktop utilities",
-      "settings": "windows.powerToys.enabled"
+      "settings": "windows.powerToys.enabled",
+      "category": "System Utilities"
     },
     "KDE Connect": {
       "method": "winget",
       "core": true,
       "login": true,
-      "description": "Phone and desktop integration"
+      "description": "Phone and desktop integration",
+      "category": "Networking"
     },
     "7-Zip": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Archive manager"
+      "description": "Archive manager",
+      "category": "System Utilities"
     },
     "Everything": {
       "method": "winget",
       "core": true,
       "login": true,
-      "description": "File name search"
+      "description": "File name search",
+      "category": "System Utilities"
     },
     "LibreOffice": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Office suite"
+      "description": "Office suite",
+      "category": "Productivity"
     },
     "VLC": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Media player"
+      "description": "Media player",
+      "category": "Media"
     },
     "Windows Terminal": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Terminal emulator"
+      "description": "Terminal emulator",
+      "category": "Development"
     },
     "PowerShell 7": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Command shell"
+      "description": "Command shell",
+      "category": "Development"
     },
     "Git": {
       "method": "winget",
       "core": true,
       "login": false,
       "description": "Version control",
-      "startupSupported": false
+      "startupSupported": false,
+      "category": "Development"
     },
     "GitHub CLI": {
       "method": "winget",
       "core": true,
       "login": false,
       "description": "GitHub command line",
-      "startupSupported": false
+      "startupSupported": false,
+      "category": "Development"
     },
     "VS Code": {
       "method": "winget",
       "core": true,
       "login": false,
-      "description": "Source editor"
+      "description": "Source editor",
+      "category": "Development"
     },
     "Steam": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "Game library"
+      "description": "Game library",
+      "category": "Gaming"
     },
     "OrcaSlicer": {
       "method": "winget",
       "core": false,
       "login": false,
       "description": "3D print slicing",
-      "function": "Slicing"
+      "function": "Slicing",
+      "category": "3D Printing"
     },
     "KiCad": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "PCB design"
+      "description": "PCB design",
+      "category": "Engineering and CAD"
     },
     "Blender": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "3D modelling"
+      "description": "3D modelling",
+      "category": "Graphics and Design"
     },
     "GIMP": {
       "method": "winget",
       "core": false,
       "login": false,
       "description": "Photo editing",
-      "function": "Raster graphics"
+      "function": "Raster graphics",
+      "category": "Graphics and Design"
     },
     "Krita": {
       "method": "winget",
       "core": false,
       "login": false,
       "description": "Digital painting",
-      "function": "Raster graphics"
+      "function": "Raster graphics",
+      "category": "Graphics and Design"
     },
     "Inkscape": {
       "method": "winget",
       "core": false,
       "login": false,
-      "description": "Vector drawing"
+      "description": "Vector drawing",
+      "category": "Graphics and Design"
     },
     "OBS Studio": {
       "method": "winget",
       "core": false,
       "login": false,
       "description": "Streaming and recording",
-      "function": "Capture"
+      "function": "Capture",
+      "category": "Recording and Streaming"
     },
     "Python Install Manager": {
       "method": "vendor",
       "core": true,
       "login": false,
       "description": "Python runtime management",
-      "startupSupported": false
+      "startupSupported": false,
+      "category": "Development"
     },
     "Codex": {
       "method": "vendor",
       "core": true,
       "login": false,
-      "description": "Coding assistant"
+      "description": "Coding assistant",
+      "category": "Artificial Intelligence"
     },
     "Stream Deck": {
       "method": "vendor",
       "core": false,
       "login": true,
-      "description": "Programmable control surface"
+      "description": "Programmable control surface",
+      "category": "Hardware and Peripherals"
     },
     "Rode Central": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Audio device management"
+      "description": "Audio device management",
+      "category": "Audio"
     },
     "HD2 Arsenal": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Game companion"
+      "description": "Game companion",
+      "category": "Gaming"
     },
     "Pear Desktop": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Desktop music player"
+      "description": "Desktop music player",
+      "category": "Audio"
     },
     "Veeam Agent": {
       "method": "vendor",
       "core": true,
       "login": false,
-      "description": "System image backup"
+      "description": "System image backup",
+      "category": "Backup and Recovery"
     },
     "LatencyMon": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Latency analysis"
+      "description": "Latency analysis",
+      "category": "Diagnostics"
     },
     "CapFrameX": {
       "method": "vendor",
       "core": false,
       "login": false,
-      "description": "Frame time analysis"
+      "description": "Frame time analysis",
+      "category": "Diagnostics"
     },
     "Elgato 4K Capture Utility": {
       "method": "vendor",
       "core": false,
       "login": false,
       "description": "Capture card recording",
-      "function": "Capture"
+      "function": "Capture",
+      "category": "Recording and Streaming"
     },
     "SteamVR": {
       "method": "steam",
@@ -203,74 +234,85 @@
       "description": "VR runtime",
       "requires": [
         "Steam"
-      ]
+      ],
+      "category": "Gaming"
     },
     "FFmpeg": {
       "method": "portable",
       "core": true,
       "login": false,
       "description": "Media processing",
-      "startupSupported": false
+      "startupSupported": false,
+      "category": "Media"
     },
     "uv": {
       "method": "portable",
       "core": true,
       "login": false,
       "description": "Python package management",
-      "startupSupported": false
+      "startupSupported": false,
+      "category": "Development"
     },
     "PrusaSlicer": {
       "method": "portable",
       "core": false,
       "login": false,
       "description": "3D print slicing",
-      "function": "Slicing"
+      "function": "Slicing",
+      "category": "3D Printing"
     },
     "HWiNFO": {
       "method": "portable",
       "core": true,
       "login": false,
       "description": "Hardware sensors",
-      "function": "Hardware information"
+      "function": "Hardware information",
+      "category": "Diagnostics"
     },
     "CPU-Z": {
       "method": "portable",
       "core": true,
       "login": false,
       "description": "Processor information",
-      "function": "Hardware information"
+      "function": "Hardware information",
+      "category": "Diagnostics"
     },
     "GPU-Z": {
       "method": "portable",
       "core": true,
       "login": false,
       "description": "Graphics information",
-      "function": "Hardware information"
+      "function": "Hardware information",
+      "category": "Diagnostics"
     },
     "CrystalDiskInfo": {
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Disk health"
+      "description": "Disk health",
+      "category": "Diagnostics"
     },
     "CrystalDiskMark": {
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "Disk benchmark"
+      "description": "Disk benchmark",
+      "category": "Diagnostics"
     },
     "Sysinternals Suite": {
       "method": "portable",
       "core": true,
       "login": false,
-      "description": "System diagnostics"
+      "description": "System diagnostics",
+      "category": "System Utilities"
     },
     "Restic": {
       "method": "portable",
       "core": true,
       "login": false,
       "description": "File backup",
-      "startupSupported": false
+      "startupSupported": false,
+      "category": "Backup and Recovery"
     }
   },
   "explicitUninstall": []

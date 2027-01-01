@@ -1,4 +1,5 @@
 . "$PSScriptRoot/Validation.ps1"
+. "$PSScriptRoot/Readiness.ps1"
 $schema = Read-Document "$PSScriptRoot/schema.json"
 
 function Merge-Settings($Target, $Source, $Prefix) {
@@ -29,10 +30,15 @@ function Get-Choice($Flag) {
     if ($Flag) { 'Yes' } else { 'No' }
 }
 
-function Resolve-Plan($Root, $Profile, $Draft) {
+function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
     $ErrorActionPreference = 'Stop'
     $names = @(Get-Names $Root)
-    if ($null -ne $Draft) {
+    if ($null -ne $Request.names) { $names = @($Request.names) }
+    if ($Request.template) {
+        $pc = [pscustomobject]@{name='Default';add=@();exclude=@();loginOverrides=[pscustomobject]@{}}
+    } elseif ($null -ne $Request.pc) {
+        $pc = $Request.pc
+    } elseif ($null -ne $Draft) {
         $pc = Read-Data $Draft
     } else {
         if ($Profile -cnotin $names) { throw "Unknown profile '$Profile'" }
@@ -42,14 +48,16 @@ function Resolve-Plan($Root, $Profile, $Draft) {
     $settings = [pscustomobject]@{}
     $types = [pscustomobject]@{}
     foreach ($key in 'windows','network','maintenance','media') {
-        $value = Read-Document "$Root/config/$key.json"
+        $value = $Request.shared.$key
+        if ($null -eq $value) { $value = Read-Document "$Root/config/$key.json" }
         Assert-Shape $value $schema.$key $key
         $settings | Add-Member NoteProperty $key $value
         $types | Add-Member NoteProperty $key $schema.$key
     }
     $defaults = ConvertTo-Json $settings -Depth 30 -Compress
     $paths = @()
-    if ($pc.version -eq 2) {
+    if ($Request.template) { $pc | Add-Member NoteProperty version 1 }
+    elseif ($pc.version -eq 2) {
         Assert-Shape $pc.settings $types settings $true
         $paths = @(Merge-Settings $settings $pc.settings '')
         # Validate the envelope separately from sparse settings.
@@ -57,7 +65,8 @@ function Resolve-Plan($Root, $Profile, $Draft) {
         $base.psobject.Properties.Remove('settings')
         Assert-Shape $base $schema.profile profile
     } else { Assert-Shape $pc $schema.profile profile }
-    $catalog = Read-Document "$Root/config/applications.json"
+    $catalog = $Request.shared.applications
+    if ($null -eq $catalog) { $catalog = Read-Document "$Root/config/applications.json" }
     Assert-Shape $catalog $schema.applications applications
     $apps = $catalog.apps
     $ids = @($apps.psobject.Properties.Name)
@@ -104,7 +113,9 @@ function Resolve-Plan($Root, $Profile, $Draft) {
         $choice = if ($id -in $pc.add) { 'Yes' } elseif ($id -in $pc.exclude) { 'No' } else { 'Inherit' }
         $startup = if ($override) { Get-Choice $login } else { 'Inherit' }
         [ordered]@{
-            id=$id; description=$a.description; method=$a.method; package=$a.package
+            id=$id; displayName=$(if ($a.displayName) { $a.displayName } else { $id })
+            category=$(if ($a.category) { $a.category } else { 'Other' }); website=$a.website
+            description=$a.description; method=$a.method; package=$a.package
             install=$choice; selected=$install; startup=$startup; login=($install -and $supported -and $login)
             supported=$supported; core=$a.core; defaultLogin=$a.login; update=$a.update
             function=$a.function; issues=$issues; missingPackage=($a.method -eq 'winget' -and !$a.package)
@@ -126,6 +137,10 @@ function Resolve-Plan($Root, $Profile, $Draft) {
     foreach ($item in $common.windows.protect) {
         if ($item -notin $windows.protect -or $item -in ($windows.disable + $windows.removeAfterReview)) { $errors += "windows.protect preserve $item" }
     }
+    if ($Request.template) {
+        return [ordered]@{kind='Shared template';settings=$settings;applications=@($rows);overrides=@()
+            overlaps=@($overlaps);errors=$errors;warnings=$warnings;unresolved=@();machine=@{}}
+    }
     if ($net.share.owner -cnotin ($names + $pc.name)) { $errors += 'network.share.owner missing profile' }
     if ($net.share.owner -cne $common.network.share.owner) {
         $errors += 'network.share.owner conflicts with shared owner. Coordinate ownership in the shared configuration.'
@@ -134,17 +149,14 @@ function Resolve-Plan($Root, $Profile, $Draft) {
     if ($pc.hostShare -and (!$pc.storage -or $net.share.path[0].ToString() -ine $pc.storage.letter)) { $errors += 'network.share.path requires matching storage.letter' }
     if ($pc.storage -and $net.drives.psobject.Properties[$pc.storage.letter]) { $errors += 'storage.letter conflicts with network.drives' }
 
-    $site = [pscustomobject]@{}
-    if ([IO.File]::Exists("$Root/local/site.json")) {
-        try {
-            $site = Read-Document "$Root/local/site.json"
-            Assert-Shape $site $schema.site site $true
-        } catch { throw 'Invalid local/site.json. Check allowed keys, UNC paths, CIDRs and account scopes.' }
-    }
+    $state = Get-SiteState $Root $pc.name $Request
+    $site = $state.values
+    $needs = @($maint.backup.destination, 'backupCredential')
     $targets = @{}
     foreach ($drive in $net.drives.psobject.Properties) {
         $ref = $drive.Value
         if ($pc.hostShare -and !$net.includeSelf -and $ref -eq 'commandUNC') { continue }
+        $needs += $ref
         if (!$site.$ref) { $missing += "network.drives.$($drive.Name) needs $ref" }
         elseif ($targets.ContainsKey($site.$ref)) { $errors += "network.drives.$($drive.Name) ambiguous site target" }
         else { $targets[$site.$ref] = 1 }
@@ -152,11 +164,13 @@ function Resolve-Plan($Root, $Profile, $Draft) {
     if ($site.commandUNC -and $site.commandUNC -ine "\\$($net.share.owner)\$($net.share.name)") { $errors += 'network.share conflicts with site commandUNC' }
     $ref = $maint.backup.destination
     if (!$site.$ref) { $missing += "maintenance.backup.destination needs $ref" }
+    if ($pc.storage) { $needs += "storageVolumeId" }
     if ($pc.storage -and !$site.storageVolumeId) { $missing += 'storage needs storageVolumeId' }
     $access = [ordered]@{sshServer='sshUsers';rdpHost='rdpUsers';hostShare='shareUsers'}
     foreach ($hostKey in $access.Keys) {
         $ref = $access[$hostKey]
         if ($pc.$hostKey) {
+            $needs += @("trustedCidrs",$ref)
             if (!$site.trustedCidrs) { $missing += "$hostKey needs trustedCidrs" }
             if (!$site.$ref) { $missing += "$hostKey needs $ref" }
         }
@@ -171,6 +185,7 @@ function Resolve-Plan($Root, $Profile, $Draft) {
         if ($pc.$role) { $admin += "machine.$role" }
     }
     [ordered]@{
+        readiness=(Get-Readiness $state $needs $errors $rows)
         kind='Desired configuration only'; profile=$pc.name; version=$pc.version
         selected=$selected; excluded=$pc.exclude; removalReview=$catalog.explicitUninstall
         applications=@($rows); overlaps=@($overlaps); settings=$settings; overrides=$paths
@@ -222,4 +237,18 @@ function Get-SetupPlan {
         $plan
     } catch { [ordered]@{errors=@($_.Exception.Message);warnings=@();unresolved=@()} }
 }
-Export-ModuleMember -Function Get-SetupPlan
+# Batch editor requests are serialized from already decoded JSON objects.
+# Each request gets its own settings tree because resolution merges in place.
+function Get-WorkspacePlans {
+    param($Root, $Json)
+    $ErrorActionPreference = 'Stop'
+    try {
+        $batch = ConvertFrom-Json -InputObject $Json
+        $results = foreach ($r in $batch.requests) {
+            try { Resolve-Plan $Root '' $null $r }
+            catch { [ordered]@{errors=@($_.Exception.Message);warnings=@();unresolved=@()} }
+        }
+        [ordered]@{plans=@($results)}
+    } catch { [ordered]@{errors=@('Invalid preview request')} }
+}
+Export-ModuleMember -Function Get-SetupPlan,Get-WorkspacePlans
