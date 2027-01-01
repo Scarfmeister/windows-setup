@@ -21,6 +21,67 @@ Follow the [profile editor plan](docs/profile-editor.md). Start after milestone 
 - [x] Add editable help resources, coverage reporting, private local configuration and sanitized readiness checklists.
 - [x] Verify local transactions, selective Git publication, redaction, legacy compatibility and desktop usability against disposable data.
 
+## 1D. Settings catalog and editor navigation
+
+Milestones 1D through 1L define and validate plans. Keep Windows unchanged. Use fixtures for machine state. Only 1F adds optional read-only collection before milestone 2. In each milestone, update schema documentation, help, examples and tests together.
+
+- [ ] Define a versioned settings catalog keyed by stable paths. Cover the current planner settings, machine roles, storage and private fields. Reference existing schema rules for type, allowed values and fixed policies. Keep shared values in config and sparse overrides in profiles. Keep application records in the single inventory.
+- [ ] Define metadata for page, section, order, help ID, scope, inheritance, dependencies, edition and build support, risk, elevation, restart, reversibility, audit behavior and implementation status. Distinguish unknown, unsupported and unimplemented. Use declarative data only. Reject duplicate IDs, invalid references, cycles and conflicting rules.
+- [ ] Use the same catalog in the PowerShell planner and Qt editor. Keep the planner authoritative for resolution, validation, impact and readiness. Preserve existing CLI output contracts, private data redaction and version 1 and 2 behavior. Never create a Default profile file.
+- [ ] Replace positional page routing with stable IDs. Group existing pages in collapsible navigation. Add global search by title, path, category, description and application name. Open the matching field without losing drafts. Show Default, explicit choice, effective value and source. Keep machine-only and fixed controls distinct.
+- [ ] Make Review explain support, dependencies, risk, scope, restart, elevation and recovery limits. Use fixture targets for edition and build checks. Do not assume the editor host is the deployment target.
+- [ ] Prove parity for all three profiles and Default before and after the change. Test a catalog-driven fixture setting without per-setting UI code, invalid catalogs, search navigation, overrides, reset, promotion, save/reopen, redaction, keyboard access and both themes. Document how to add a setting.
+
+## 1E. Built-in apps, privacy and OneDrive
+
+- [ ] Separate Windows components from the third-party inventory. Model keep, review, remove and protect per package. Distinguish advertised shortcuts, existing users, new-user provisioning and reinstallation. Identify dependencies, supported removal methods and recovery limits.
+- [ ] Replace cleanup text lists with typed preferences for advertising, suggestions, diagnostic data, feedback, search, cloud sync, AI features and background permissions. Distinguish packaged and desktop apps. Preserve camera, microphone and capture access where required. Mark edition and build restrictions.
+- [ ] Separate OneDrive sign-in startup, storage policy, folder backup, redirection, removal and recurrence checks. Block removal plans for unverified local copies, active sync or online-only files. Require review if the client returns.
+- [ ] Test protected dependencies, partial user coverage, unavailable features and old list migration. Preserve unknown entries for review. Never turn an old review entry into approval to remove software.
+
+## 1F. Services, startup and scheduled tasks
+
+- [ ] Model services, sign-in entries, scheduled tasks and application preferences separately. Include publisher, source, dependencies, trigger or delayed start, task conditions, consequences, protection and restoration details.
+- [ ] Add optional read-only inventory with explicit invocation, standard-user access and sanitized export. Mark inaccessible data unknown. Use fixtures for automated tests. Keep live collection outside ordinary planning.
+- [ ] Show conflicts between application startup and other launch mechanisms. Protect security, servicing, recovery, remote access, drivers, audio and backup dependencies. Test that bulk actions cannot bypass protection and unknown entries default to review.
+
+## 1G. Windows Update and application updates
+
+- [ ] Model quality, feature, preview, driver, firmware, Store and application updates separately. Include deferrals, target releases, Delivery Optimization, bandwidth and notification preferences. Preserve automatic security intelligence updates.
+- [ ] Separate Windows deadlines and active hours from project maintenance windows and restart approval. Include missed windows, wake behavior, temporary pauses and reminders. Flag conflicting or unsupported policies.
+- [ ] Support per-app automatic, scheduled, notify, manual, pinned and vendor-managed choices. Test overnight hours, pending restarts, active games, VR, recording, remote sessions, backups and manual maintenance locks. Never promise control of external restarts.
+
+## 1H. Desktop, notifications, power and indexing
+
+- [ ] Add Explorer visibility and navigation, default apps, taskbar, theme, lock screen, notifications, priority alerts and full-screen suppression. Preserve the standard Windows 11 context menu and long paths.
+- [ ] Separate AC and battery plans for display, sleep, hibernation, wake timers, USB and network power. Flag sleep conflicts with required remote availability and recording.
+- [ ] Separate Windows content indexing from Everything filename indexing. Review exclusions for games, repositories, caches and backups. Test laptop inheritance and explicit desktop overrides.
+
+## 1I. Gaming, graphics, displays and audio
+
+- [ ] Model Game Mode, capture, overlays, GPU preferences, scheduling, HDR, variable refresh and per-game exceptions. Mark settings that need benchmarking.
+- [ ] Define desktop, gaming, recording, VR, VR recording and remote session layouts. Include display identity, position, resolution, refresh, scaling, cloning, capture output and audio endpoints. Include headset mirroring and optional Stream Deck selection.
+- [ ] Test missing monitors, GPU output limits, unavailable audio devices and conflicting layouts with fixtures. Preserve a recovery layout. Defer device switching and latency measurements to milestone 3.
+
+## 1J. Networking, storage and recovery
+
+- [ ] Expand SSH, RDP, account access, firewall scope, share and filesystem permissions, drive reconnection and NAS outage handling. Keep keys and credentials outside tracked data. Test least privilege and pre-login availability.
+- [ ] Preserve B/L/N mappings including self-mapping. Verify the intended S volume by ID in fixtures. Model known folders, development and game libraries, temporary files, free space and cleanup exclusions. Never infer permission to move data.
+- [ ] Model backup tools, file and image schedules, retention, encryption references, snapshots, independent copies, restore tests and failure alerts. Define local, Home Assistant and Discord report preferences. Test offline targets, missed backups and duplicate alert suppression.
+
+## 1K. Application package metadata and verification
+
+- [ ] Research each inventory entry. Record verified source, package ID where applicable, architecture, scope, installer type, silent support, location, dependencies, detection, startup mechanism, update owner, uninstall method, backup paths and restart needs.
+- [ ] Record source references and verification date. Distinguish verified metadata from a tested installation. Flag missing, obsolete, ambiguous or conflicting packages. Check portable integrity and vendor provenance.
+- [ ] Generate a per-profile gap report. Test missing WinGet IDs, unsupported architectures, duplicate package ownership and unavailable offline installers without installing software.
+
+## 1L. Setup media and final readiness
+
+- [ ] Model language, keyboard, region, time zone, edition, naming, account prompts, privacy, drivers, cache capacity, ISO verification, release version, resume, cleanup, logs and recovery media. Keep disk selection manual.
+- [ ] Preview full USB creation, payload-only refresh and Windows media refresh. Include a protected local copy, independent verification, previous release and offline recovery. Keep secrets out of public exports and answer files.
+- [ ] Distinguish configuration completeness, deployment resource availability and actual machine verification. Report blockers, deferred inputs, warnings and unknown checks separately. Never claim machine verification from profile data alone.
+- [ ] Validate all computer profiles with synthetic private data, missing media, offline sources and incompatible targets. Confirm no disk writes or deployment actions. Record remaining hardware checks for milestones 2 through 5.
+
 ## 2. Inventory and safe changes
 
 - [ ] Capture OS build, policies, application versions, startup entries, services, tasks, storage IDs and backup health. Record idle CPU, memory, disk activity and audio latency before tuning.
