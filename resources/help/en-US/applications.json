@@ -1,0 +1,212 @@
+{
+  "Firefox": {
+    "title": "Firefox",
+    "category": "Internet",
+    "short": "Browser and PDF viewer. Review installation and login separately."
+  },
+  "Discord": {
+    "title": "Discord",
+    "category": "Communication",
+    "short": "Voice and text chat. Review installation and login separately."
+  },
+  "PowerToys": {
+    "title": "PowerToys",
+    "category": "System Utilities",
+    "short": "Desktop utilities. Review installation and login separately."
+  },
+  "KDE Connect": {
+    "title": "KDE Connect",
+    "category": "Networking",
+    "short": "Phone and desktop integration. Review installation and login separately."
+  },
+  "7-Zip": {
+    "title": "7-Zip",
+    "category": "System Utilities",
+    "short": "Archive manager. Review installation and login separately."
+  },
+  "Everything": {
+    "title": "Everything",
+    "category": "System Utilities",
+    "short": "File name search. Review installation and login separately."
+  },
+  "LibreOffice": {
+    "title": "LibreOffice",
+    "category": "Productivity",
+    "short": "Office suite. Review installation and login separately."
+  },
+  "VLC": {
+    "title": "VLC",
+    "category": "Media",
+    "short": "Media player. Review installation and login separately."
+  },
+  "Windows Terminal": {
+    "title": "Windows Terminal",
+    "category": "Development",
+    "short": "Terminal emulator. Review installation and login separately."
+  },
+  "PowerShell 7": {
+    "title": "PowerShell 7",
+    "category": "Development",
+    "short": "Command shell. Review installation and login separately."
+  },
+  "Git": {
+    "title": "Git",
+    "category": "Development",
+    "short": "Version control. Review installation and login separately."
+  },
+  "GitHub CLI": {
+    "title": "GitHub CLI",
+    "category": "Development",
+    "short": "GitHub command line. Review installation and login separately."
+  },
+  "VS Code": {
+    "title": "VS Code",
+    "category": "Development",
+    "short": "Source editor. Review installation and login separately."
+  },
+  "Steam": {
+    "title": "Steam",
+    "category": "Gaming",
+    "short": "Game library. Review installation and login separately."
+  },
+  "OrcaSlicer": {
+    "title": "OrcaSlicer",
+    "category": "3D Printing",
+    "short": "3D print slicing. Review installation and login separately."
+  },
+  "KiCad": {
+    "title": "KiCad",
+    "category": "Engineering and CAD",
+    "short": "PCB design. Review installation and login separately."
+  },
+  "Blender": {
+    "title": "Blender",
+    "category": "Graphics and Design",
+    "short": "3D modelling. Review installation and login separately."
+  },
+  "GIMP": {
+    "title": "GIMP",
+    "category": "Graphics and Design",
+    "short": "Photo editing. Review installation and login separately."
+  },
+  "Krita": {
+    "title": "Krita",
+    "category": "Graphics and Design",
+    "short": "Digital painting. Review installation and login separately."
+  },
+  "Inkscape": {
+    "title": "Inkscape",
+    "category": "Graphics and Design",
+    "short": "Vector drawing. Review installation and login separately."
+  },
+  "OBS Studio": {
+    "title": "OBS Studio",
+    "category": "Recording and Streaming",
+    "short": "Streaming and recording. Review installation and login separately."
+  },
+  "Python Install Manager": {
+    "title": "Python Install Manager",
+    "category": "Development",
+    "short": "Python runtime management. Review installation and login separately."
+  },
+  "Codex": {
+    "title": "Codex",
+    "category": "Artificial Intelligence",
+    "short": "Coding assistant. Review installation and login separately."
+  },
+  "Stream Deck": {
+    "title": "Stream Deck",
+    "category": "Hardware and Peripherals",
+    "short": "Programmable control surface. Review installation and login separately."
+  },
+  "Rode Central": {
+    "title": "Rode Central",
+    "category": "Audio",
+    "short": "Audio device management. Review installation and login separately."
+  },
+  "HD2 Arsenal": {
+    "title": "HD2 Arsenal",
+    "category": "Gaming",
+    "short": "Game companion. Review installation and login separately."
+  },
+  "Pear Desktop": {
+    "title": "Pear Desktop",
+    "category": "Audio",
+    "short": "Desktop music player. Review installation and login separately."
+  },
+  "Veeam Agent": {
+    "title": "Veeam Agent",
+    "category": "Backup and Recovery",
+    "short": "System image backup. Review installation and login separately."
+  },
+  "LatencyMon": {
+    "title": "LatencyMon",
+    "category": "Diagnostics",
+    "short": "Latency analysis. Review installation and login separately."
+  },
+  "CapFrameX": {
+    "title": "CapFrameX",
+    "category": "Diagnostics",
+    "short": "Frame time analysis. Review installation and login separately."
+  },
+  "Elgato 4K Capture Utility": {
+    "title": "Elgato 4K Capture Utility",
+    "category": "Recording and Streaming",
+    "short": "Capture card recording. Review installation and login separately."
+  },
+  "SteamVR": {
+    "title": "SteamVR",
+    "category": "Gaming",
+    "short": "VR runtime. Review installation and login separately."
+  },
+  "FFmpeg": {
+    "title": "FFmpeg",
+    "category": "Media",
+    "short": "Media processing. Review installation and login separately."
+  },
+  "uv": {
+    "title": "uv",
+    "category": "Development",
+    "short": "Python package management. Review installation and login separately."
+  },
+  "PrusaSlicer": {
+    "title": "PrusaSlicer",
+    "category": "3D Printing",
+    "short": "3D print slicing. Review installation and login separately."
+  },
+  "HWiNFO": {
+    "title": "HWiNFO",
+    "category": "Diagnostics",
+    "short": "Hardware sensors. Review installation and login separately."
+  },
+  "CPU-Z": {
+    "title": "CPU-Z",
+    "category": "Diagnostics",
+    "short": "Processor information. Review installation and login separately."
+  },
+  "GPU-Z": {
+    "title": "GPU-Z",
+    "category": "Diagnostics",
+    "short": "Graphics information. Review installation and login separately."
+  },
+  "CrystalDiskInfo": {
+    "title": "CrystalDiskInfo",
+    "category": "Diagnostics",
+    "short": "Disk health. Review installation and login separately."
+  },
+  "CrystalDiskMark": {
+    "title": "CrystalDiskMark",
+    "category": "Diagnostics",
+    "short": "Disk benchmark. Review installation and login separately."
+  },
+  "Sysinternals Suite": {
+    "title": "Sysinternals Suite",
+    "category": "System Utilities",
+    "short": "System diagnostics. Review installation and login separately."
+  },
+  "Restic": {
+    "title": "Restic",
+    "category": "Backup and Recovery",
+    "short": "File backup. Review installation and login separately."
+  }
+}

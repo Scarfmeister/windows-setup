@@ -1,0 +1,142 @@
+{
+  "network.sshClient": {
+    "title": "Ssh Client",
+    "category": "network",
+    "short": "Include an outbound Secure Shell client."
+  },
+  "network.rdpClient": {
+    "title": "Rdp Client",
+    "category": "network",
+    "short": "Include an outbound Remote Desktop client."
+  },
+  "network.hostScope": {
+    "title": "Host Scope",
+    "category": "network",
+    "short": "Restrict host access to explicitly trusted private networks."
+  },
+  "network.sshKeysOnly": {
+    "title": "Ssh Keys Only",
+    "category": "network",
+    "short": "Test keys and alternate access before restricting authentication."
+  },
+  "network.rdpNla": {
+    "title": "Rdp Nla",
+    "category": "network",
+    "short": "Keep Network Level Authentication required."
+  },
+  "network.inboundStartup": {
+    "title": "Inbound Startup",
+    "category": "network",
+    "short": "Choose how enabled inbound services should start."
+  },
+  "network.driveContext": {
+    "title": "Drive Context",
+    "category": "network",
+    "short": "Keep mappings in the interactive user session."
+  },
+  "network.persistent": {
+    "title": "Persistent",
+    "category": "network",
+    "short": "Request persistent mappings between sign-ins."
+  },
+  "network.includeSelf": {
+    "title": "Include Self",
+    "category": "network",
+    "short": "Include the host when mapping its own shared folder."
+  },
+  "network.drives": {
+    "title": "Drives",
+    "category": "network",
+    "short": "Map unique letters to private site references."
+  },
+  "network.share.owner": {
+    "title": "Share / Owner",
+    "category": "network.share",
+    "short": "Identify the computer responsible for hosting the share."
+  },
+  "network.share.name": {
+    "title": "Share / Name",
+    "category": "network.share",
+    "short": "Specify a share name matching the private command destination."
+  },
+  "network.share.path": {
+    "title": "Share / Path",
+    "category": "network.share",
+    "short": "Place the share on existing storage owned by the host."
+  },
+  "network.share.guest": {
+    "title": "Share / Guest",
+    "category": "network.share",
+    "short": "Keep unauthenticated guest access disabled."
+  },
+  "site.backupUNC": {
+    "title": "Backup UNC",
+    "category": "site",
+    "short": "Private UNC destination for backup tasks."
+  },
+  "site.commandUNC": {
+    "title": "Command UNC",
+    "category": "site",
+    "short": "Private UNC destination matching the owner's share."
+  },
+  "site.nasUNC": {
+    "title": "Nas UNC",
+    "category": "site",
+    "short": "Private UNC destination for general NAS storage."
+  },
+  "site.trustedCidrs": {
+    "title": "Trusted Cidrs",
+    "category": "site",
+    "short": "Use private CIDR ranges. Empty scopes leave access unresolved."
+  },
+  "site.sshUsers": {
+    "title": "Ssh Users",
+    "category": "site",
+    "short": "List named accounts authorized for SSH."
+  },
+  "site.rdpUsers": {
+    "title": "Rdp Users",
+    "category": "site",
+    "short": "List named Remote Desktop users."
+  },
+  "site.shareUsers": {
+    "title": "Share Users",
+    "category": "site",
+    "short": "List individual accounts approved for sharing."
+  },
+  "site.storageVolumeId": {
+    "title": "Storage Volume Id",
+    "category": "site",
+    "short": "Identify existing storage on the correct computer."
+  },
+  "site.prompt": {
+    "title": "Prompt",
+    "category": "site",
+    "short": "Request explicit prompts during installation."
+  },
+  "site.backupCredential": {
+    "title": "Backup Credential",
+    "category": "site",
+    "short": "Use a non-secret reference label or request a prompt."
+  },
+  "machine.hostShare": {
+    "title": "Host Share",
+    "category": "machine",
+    "short": "Mark the owner computer of the shared folder."
+  },
+  "machine.sshServer": {
+    "title": "Ssh Server",
+    "category": "machine",
+    "short": "Request inbound SSH with trusted networks and authorized users."
+  },
+  "machine.rdpHost": {
+    "title": "Rdp Host",
+    "category": "machine",
+    "short": "Request inbound Remote Desktop with authorized users."
+  },
+  "machine.localLlm": {
+    "title": "Local Llm",
+    "category": "machine",
+    "short": "Record participation in the optional local model experiment."
+  }
+}

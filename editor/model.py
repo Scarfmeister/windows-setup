@@ -44,14 +44,17 @@ def inputs(root: Path) -> tuple:
                  for p in files)
 
 
-def plan(root: Path, profile: dict | str | bytes, compare: str = "") -> dict:
+def plan(root: Path, profile: dict | str | bytes, compare: str = "", *, workspace=False) -> dict:
     shell = shutil.which("pwsh") or shutil.which("powershell")
     if not shell:
         raise ValueError("Install PowerShell or make Windows PowerShell available on PATH.")
     command = [shell, "-NoLogo", "-NoProfile", "-NonInteractive", "-File",
                str(ROOT / "Plan.ps1"), "-Root", str(root), "-Format", "Json"]
     data = b""
-    if isinstance(profile, str):
+    if workspace:
+        command.append("-Workspace")
+        data = json.dumps(profile, allow_nan=False).encode("ascii")
+    elif isinstance(profile, str):
         command.extend(["-Profile", profile])
     else:
         command.append("-FromStdin")
@@ -60,7 +63,7 @@ def plan(root: Path, profile: dict | str | bytes, compare: str = "") -> dict:
         command.extend(["-Compare", compare])
     result = subprocess.run(command, input=data, capture_output=True, timeout=35, creationflags=HIDDEN)
     if result.returncode not in (0, 2) or not result.stdout:
-        raise ValueError(result.stderr.decode(errors="replace")[:900] or "Planner unavailable")
+        raise ValueError("Planner unavailable. Check the PowerShell console and script policy.")
     return decode(result.stdout)
 
 
@@ -82,6 +85,8 @@ def names(root: Path) -> list[str]:
 def target(root: Path, name: str) -> Path:
     if not isinstance(name, str) or not name.isascii() or not name.replace("-", "").isalnum() or len(name) > 15:
         raise ValueError("Use 1–15 ASCII letters, digits or hyphens for a computer name.")
+    if name.casefold() == "default":
+        raise ValueError("Default is a shared template, never a computer.")
     path = root / "profiles" / (name + ".json")
     if path.resolve() != path or path.is_symlink():
         raise ValueError("Profile links are unsafe")
@@ -129,7 +134,7 @@ def preference(data: dict, ids: list[str], field: str, choice: str) -> None:
                     data[key].append(app)
                 elif choice != option and app in data[key]:
                     data[key].remove(app)
-        elif choice == "Inherit":
+        elif choice in ("Inherit", "Use default", "Default"):
             data["loginOverrides"].pop(app, None)
         else:
             data["loginOverrides"][app] = choice == "Yes"

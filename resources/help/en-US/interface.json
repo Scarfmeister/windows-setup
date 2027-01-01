@@ -1,0 +1,162 @@
+{
+  "Profile": {
+    "title": "Profile",
+    "tooltip": "Create, copy, rename or reopen a computer."
+  },
+  "Save profile": {
+    "title": "Save profile",
+    "tooltip": "Review and save only this computer file."
+  },
+  "Save Default": {
+    "title": "Save Default",
+    "tooltip": "Review every computer before writing shared changes."
+  },
+  "Save inventory": {
+    "title": "Save inventory",
+    "tooltip": "Save inventory changes separately from other defaults."
+  },
+  "Save private": {
+    "title": "Save private",
+    "tooltip": "Write local inputs after checking Git exclusion."
+  },
+  "Save all": {
+    "title": "Save all",
+    "tooltip": "Review and save all drafts together without committing."
+  },
+  "Undo": {
+    "title": "Undo",
+    "tooltip": "Restore the previous draft for the active selection."
+  },
+  "Redo": {
+    "title": "Redo",
+    "tooltip": "Reapply the last undone change."
+  },
+  "Theme": {
+    "title": "Theme",
+    "tooltip": "Switch between light and dark colors."
+  },
+  "Set selected": {
+    "title": "Set selected",
+    "tooltip": "Apply a choice to all selected applications."
+  },
+  "Reset startup": {
+    "title": "Reset startup",
+    "tooltip": "Clear selected startup overrides, including incompatible ones."
+  },
+  "Use default": {
+    "title": "Use default",
+    "tooltip": "Remove explicit choices to follow future shared changes."
+  },
+  "Promote": {
+    "title": "Promote",
+    "tooltip": "Copy choices to Default without clearing computer overrides."
+  },
+  "Go to Default": {
+    "title": "Go to Default",
+    "tooltip": "Open the same section in Default while retaining edits."
+  },
+  "Compare": {
+    "title": "Compare",
+    "tooltip": "Compare resolved values with another profile."
+  },
+  "Refresh": {
+    "title": "Refresh",
+    "tooltip": "Read local file and branch status without going online."
+  },
+  "Review commit": {
+    "title": "Review commit",
+    "tooltip": "Inspect checked files before recording a local commit."
+  },
+  "Review outgoing": {
+    "title": "Review outgoing",
+    "tooltip": "Check every outgoing commit before explicitly pushing."
+  },
+  "Refresh preview": {
+    "title": "Refresh preview",
+    "tooltip": "Run the planner again for this draft."
+  },
+  "Add": {
+    "title": "Add",
+    "tooltip": "Create a unique stable ID in the shared inventory."
+  },
+  "Edit": {
+    "title": "Edit",
+    "tooltip": "Change the selected record while preserving its ID."
+  },
+  "Duplicate": {
+    "title": "Duplicate",
+    "tooltip": "Start a new record with a different ID."
+  },
+  "Remove": {
+    "title": "Remove",
+    "tooltip": "Review references before removing a record. Windows is unaffected."
+  },
+  "Categories": {
+    "title": "Categories",
+    "tooltip": "Rename categories across inventory records."
+  },
+  "Group": {
+    "title": "Group",
+    "tooltip": "Show collapsible headers without changing application choices."
+  },
+  "Reset section": {
+    "title": "Reset section",
+    "tooltip": "Clear the current section after confirmation."
+  },
+  "Reset all": {
+    "title": "Reset all",
+    "tooltip": "Reset all shared choices while preserving machine settings."
+  },
+  "Edit value": {
+    "title": "Edit value",
+    "tooltip": "Open a structured editor for the selected value."
+  },
+  "Impact": {
+    "title": "Impact",
+    "tooltip": "Compare old and new values for every saved computer."
+  },
+  "Export checklist": {
+    "title": "Export checklist",
+    "tooltip": "Write only field names and states, without private values."
+  },
+  "Review changes": {
+    "title": "Review changes",
+    "tooltip": "Inspect validation and exact public file changes."
+  },
+  "Expand all": {
+    "title": "Expand all",
+    "tooltip": "Wrap all values and display complete rows."
+  },
+  "Collapse all": {
+    "title": "Collapse all",
+    "tooltip": "Show compact single-line rows."
+  },
+  "Install": {
+    "title": "Install",
+    "tooltip": "Choose installation independently of startup."
+  },
+  "Startup": {
+    "title": "Startup",
+    "tooltip": "Choose login behavior independently of services."
+  },
+  "Search": {
+    "title": "Search",
+    "tooltip": "Match names, descriptions and categories."
+  },
+  "Row display": {
+    "title": "Row display",
+    "tooltip": "Choose compact, comfortable or expanded rows."
+  },
+  "Category": {
+    "title": "Category",
+    "tooltip": "Filter by category without changing selections."
+  },
+  "Profile selector": {
+    "title": "Profile selector",
+    "tooltip": "Switch to a computer or Default while retaining drafts."
+  },
+  "Filters": {
+    "title": "Filters",
+    "tooltip": "Restrict the displayed rows without changing configuration."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "applications": {
+    "title": "Applications",
+    "category": "Software",
+    "short": "Choose installation and sign-in preferences. Default manages the shared inventory. Exclusion never removes software."
+  },
+  "windows": {
+    "title": "Windows",
+    "category": "Operating system",
+    "short": "Edit desktop preferences, privacy and optional features. Machine roles stay with the computer."
+  },
+  "network": {
+    "title": "Network & storage",
+    "category": "Connectivity",
+    "short": "Plan access and mappings. Set storage per computer and enter real destinations on the Private page."
+  },
+  "maintenance": {
+    "title": "Maintenance",
+    "category": "Operations",
+    "short": "Set update timing, backup coverage, checks and reporting. No tasks are scheduled."
+  },
+  "media": {
+    "title": "Setup media",
+    "category": "Preparation",
+    "short": "Review future media and cache preferences. No installation media is written."
+  },
+  "review": {
+    "title": "Review changes",
+    "category": "Validation",
+    "short": "Compare desired values and inspect exact public file changes before saving."
+  },
+  "git": {
+    "title": "Git",
+    "category": "Publication",
+    "short": "Review saved public paths, commit your selection and inspect outgoing commits before pushing."
+  },
+  "private": {
+    "title": "Private configuration",
+    "category": "Local only",
+    "short": "Store site or computer inputs outside Git. Use references or prompts for credentials."
+  },
+  "readiness": {
+    "title": "Installation readiness",
+    "category": "Configuration only",
+    "short": "Check missing inputs and dependencies for this computer. Deployment and USB creation are unavailable."
+  }
+}

@@ -107,6 +107,25 @@ Describe 'Read-only planning' {
             (Get-SetupPlan $fixture TheMobileScarf).errors[0] | Should Match 'Duplicate'
         } finally { $raw | Set-Content $file -Encoding UTF8 }
     }
+    It 'reserves Default and supports legacy inventory and private prompts' {
+        $pc = Get-Content "$fixture/profiles/TheDeskScarf.json" -Raw | ConvertFrom-Json
+        $pc.name = 'Default'
+        (Get-DraftPlan).errors.Count | Should BeGreaterThan 0
+        $file = "$fixture/config/applications.json"
+        $raw = Get-Content $file -Raw
+        try {
+            $apps = $raw | ConvertFrom-Json
+            $apps.apps.Discord.psobject.Properties.Remove('category')
+            $apps | ConvertTo-Json -Depth 20 | Set-Content $file -Encoding UTF8
+            New-Item -ItemType Directory "$fixture/local/computers" -Force | Out-Null
+            '{"backupCredential":"ref:privateAlias","prompt":["nasUNC"]}' | Set-Content "$fixture/local/computers/TheDeskScarf.json" -Encoding UTF8
+            $p = Get-SetupPlan $fixture TheDeskScarf
+            $p.errors.Count | Should Be 0
+            ($p.applications | Where-Object { $_.id -eq 'Discord' }).category | Should Be Other
+            ($p.readiness.items | Where-Object { $_.field -eq 'nasUNC' }).status | Should Be 'During installation'
+            ($p | ConvertTo-Json -Depth 30) | Should Not Match 'privateAlias'
+        } finally { $raw | Set-Content $file -Encoding UTF8 }
+    }
     It 'emits parseable JSON with stable exit status' {
         $json = & "$repo/Plan.ps1" -Root $fixture -Profile TheDeskScarf -Format Json
         $LASTEXITCODE | Should Be 0

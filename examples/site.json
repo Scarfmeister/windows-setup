@@ -6,5 +6,6 @@
   "sshUsers": [],
   "rdpUsers": [],
   "shareUsers": [],
-  "storageVolumeId": null
+  "storageVolumeId": null,
+  "prompt": ["backupCredential"]
 }

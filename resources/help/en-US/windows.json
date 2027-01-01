@@ -1,0 +1,132 @@
+{
+  "windows.editionTarget": {
+    "title": "Edition Target",
+    "category": "windows",
+    "short": "Choose the target edition of Windows."
+  },
+  "windows.longPaths": {
+    "title": "Long Paths",
+    "category": "windows",
+    "short": "Allow long paths for compatible programs. Check legacy apps."
+  },
+  "windows.contextMenu": {
+    "title": "Context Menu",
+    "category": "windows",
+    "short": "Choose the preferred File Explorer context menu style."
+  },
+  "windows.pdfReader": {
+    "title": "Pdf Reader",
+    "category": "windows",
+    "short": "Enter the stable ID of a selected PDF viewer."
+  },
+  "windows.fastStartup": {
+    "title": "Fast Startup",
+    "category": "windows",
+    "short": "Set the preferred Windows fast startup behavior."
+  },
+  "windows.fullHyperV": {
+    "title": "Full Hyper V",
+    "category": "windows",
+    "short": "Request full Hyper-V separately from Sandbox."
+  },
+  "windows.wsl": {
+    "title": "Wsl",
+    "category": "windows",
+    "short": "Select the planned availability of Windows Subsystem for Linux."
+  },
+  "windows.sandbox.enabled": {
+    "title": "Sandbox / Enabled",
+    "category": "windows.sandbox",
+    "short": "Request Sandbox and check virtualization support before deployment.",
+    "restart": "May require a restart.",
+    "administrator": "Future machine change.",
+    "related": [
+      "windows.sandbox.profiles"
+    ]
+  },
+  "windows.sandbox.profiles": {
+    "title": "Sandbox / Profiles",
+    "category": "windows.sandbox",
+    "short": "List launch names without .wsb. Development exposes writable files."
+  },
+  "windows.python.installer": {
+    "title": "Python / Installer",
+    "category": "windows.python",
+    "short": "Identify the selected app responsible for installing Python."
+  },
+  "windows.python.runtime": {
+    "title": "Python / Runtime",
+    "category": "windows.python",
+    "short": "Choose the target stable runtime architecture."
+  },
+  "windows.python.commands": {
+    "title": "Python / Commands",
+    "category": "windows.python",
+    "short": "List commands to compare outside virtual environments."
+  },
+  "windows.python.verify": {
+    "title": "Python / Verify",
+    "category": "windows.python",
+    "short": "Describe the expected result of runtime verification."
+  },
+  "windows.powerToys.enabled": {
+    "title": "PowerToys / Enabled",
+    "category": "windows.powerToys",
+    "short": "List PowerToys modules. Clear the list before excluding PowerToys."
+  },
+  "windows.powerToys.mouseWithoutBorders.service": {
+    "title": "PowerToys / Service",
+    "category": "windows.powerToys.mouseWithoutBorders",
+    "short": "Review this service independently of login startup."
+  },
+  "windows.powerToys.mouseWithoutBorders.sameSubnetOnly": {
+    "title": "PowerToys / Same Subnet Only",
+    "category": "windows.powerToys.mouseWithoutBorders",
+    "short": "Keep connections limited to the same subnet."
+  },
+  "windows.powerToys.mouseWithoutBorders.disableSwitchInFullscreen": {
+    "title": "PowerToys / Disable Switch In Fullscreen",
+    "category": "windows.powerToys.mouseWithoutBorders",
+    "short": "Avoid switching computers during full-screen use."
+  },
+  "windows.powerToys.mouseWithoutBorders.shareClipboard": {
+    "title": "PowerToys / Share Clipboard",
+    "category": "windows.powerToys.mouseWithoutBorders",
+    "short": "Allow clipboard sharing between connected computers."
+  },
+  "windows.powerToys.mouseWithoutBorders.transferFiles": {
+    "title": "PowerToys / Transfer Files",
+    "category": "windows.powerToys.mouseWithoutBorders",
+    "short": "Allow file transfers between connected computers."
+  },
+  "windows.removeAfterReview": {
+    "title": "Removal candidates",
+    "category": "windows",
+    "short": "List software for review only. Removal is never automatic."
+  },
+  "windows.disable": {
+    "title": "Privacy and background",
+    "category": "windows",
+    "short": "Choose privacy and background preferences to disable."
+  },
+  "windows.protect": {
+    "title": "Protect",
+    "category": "windows",
+    "short": "Retain security, recovery and device dependencies."
+  },
+  "windows.services.default": {
+    "title": "Services / Default",
+    "category": "windows.services",
+    "short": "Specify the default policy for services."
+  },
+  "windows.services.unknownStartup": {
+    "title": "Services / Unknown Startup",
+    "category": "windows.services",
+    "short": "Set how new startup entries should be handled."
+  },
+  "windows.services.disable": {
+    "title": "Services / Disable",
+    "category": "windows.services",
+    "short": "Generic service disable lists are blocked."
+  }
+}

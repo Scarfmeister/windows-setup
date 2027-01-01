@@ -1,0 +1,117 @@
+{
+  "maintenance.updates.notifyBeforeDownload": {
+    "title": "Updates / Notify Before Download",
+    "category": "maintenance.updates",
+    "short": "Request notification before downloading updates."
+  },
+  "maintenance.updates.activeHoursLocal": {
+    "title": "Updates / Active Hours Local",
+    "category": "maintenance.updates",
+    "short": "Enter local start and end hours. Overnight ranges are valid."
+  },
+  "maintenance.updates.excludeQualityUpdateDrivers": {
+    "title": "Updates / Exclude Quality Update Drivers",
+    "category": "maintenance.updates",
+    "short": "Choose whether quality updates should exclude drivers."
+  },
+  "maintenance.updates.featureDeferralDays": {
+    "title": "Updates / Feature Deferral Days",
+    "category": "maintenance.updates",
+    "short": "Set the feature update delay in days. Zero means no delay."
+  },
+  "maintenance.updates.restart": {
+    "title": "Updates / Restart",
+    "category": "maintenance.updates",
+    "short": "Keep restart approval explicit."
+  },
+  "maintenance.updates.defender": {
+    "title": "Updates / Defender",
+    "category": "maintenance.updates",
+    "short": "Retain automatic Defender updates."
+  },
+  "maintenance.audit.daily": {
+    "title": "Audit / Daily",
+    "category": "maintenance.audit",
+    "short": "List checks planned for each day."
+  },
+  "maintenance.audit.weekly": {
+    "title": "Audit / Weekly",
+    "category": "maintenance.audit",
+    "short": "List checks planned for each week."
+  },
+  "maintenance.audit.afterBuildChange": {
+    "title": "Audit / After Build Change",
+    "category": "maintenance.audit",
+    "short": "Choose review scope after a Windows build change."
+  },
+  "maintenance.audit.monthly": {
+    "title": "Audit / Monthly",
+    "category": "maintenance.audit",
+    "short": "List monthly checks such as performance review."
+  },
+  "maintenance.audit.quarterly": {
+    "title": "Audit / Quarterly",
+    "category": "maintenance.audit",
+    "short": "List quarterly checks such as restore testing."
+  },
+  "maintenance.enforce": {
+    "title": "Enforce",
+    "category": "maintenance",
+    "short": "List preferences intended for future enforcement."
+  },
+  "maintenance.review": {
+    "title": "Review",
+    "category": "maintenance",
+    "short": "List changes requiring human review."
+  },
+  "maintenance.backup.destination": {
+    "title": "Backup / Destination",
+    "category": "maintenance.backup",
+    "short": "Use a private UNC reference for backup tasks."
+  },
+  "maintenance.backup.dailyImage": {
+    "title": "Backup / Daily Image",
+    "category": "maintenance.backup",
+    "short": "Request a daily system image."
+  },
+  "maintenance.backup.fileIntervalHours": {
+    "title": "Backup / File Interval Hours",
+    "category": "maintenance.backup",
+    "short": "Specify the hours between file backups."
+  },
+  "maintenance.backup.include": {
+    "title": "Backup / Include",
+    "category": "maintenance.backup",
+    "short": "List data categories to retain in backups."
+  },
+  "maintenance.backup.exclude": {
+    "title": "Backup / Exclude",
+    "category": "maintenance.backup",
+    "short": "List omitted categories without overlapping included categories."
+  },
+  "maintenance.report.local": {
+    "title": "Report / Local",
+    "category": "maintenance.report",
+    "short": "Choose the format for local reports."
+  },
+  "maintenance.report.homeAssistant": {
+    "title": "Report / Home Assistant",
+    "category": "maintenance.report",
+    "short": "Request a Home Assistant summary without private details."
+  },
+  "maintenance.report.discord": {
+    "title": "Report / Discord",
+    "category": "maintenance.report",
+    "short": "Request reporting without entering tokens here."
+  },
+  "maintenance.report.attentionOnly": {
+    "title": "Report / Attention Only",
+    "category": "maintenance.report",
+    "short": "Limit notifications to actionable findings."
+  },
+  "maintenance.report.deduplicate": {
+    "title": "Report / Deduplicate",
+    "category": "maintenance.report",
+    "short": "Avoid repeating unchanged findings."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "machine.storage": {
+    "title": "Storage",
+    "category": "machine",
+    "short": "Select existing storage for this computer. Formatting stays off."
+  },
+  "volume.letter": {
+    "title": "Letter",
+    "category": "volume",
+    "short": "Choose a free uppercase drive letter."
+  },
+  "volume.label": {
+    "title": "Label",
+    "category": "volume",
+    "short": "Identify the expected volume label."
+  },
+  "volume.folders": {
+    "title": "Folders",
+    "category": "volume",
+    "short": "List planned folders on the existing volume."
+  },
+  "volume.format": {
+    "title": "Format",
+    "category": "volume",
+    "short": "Keep formatting disabled. No disk changes are made."
+  }
+}

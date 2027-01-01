@@ -1,0 +1,42 @@
+{
+  "media.source": {
+    "title": "Source",
+    "category": "media",
+    "short": "Keep the installation media source explicit."
+  },
+  "media.manualDiskSelection": {
+    "title": "Manual Disk Selection",
+    "category": "media",
+    "short": "Preserve manual disk selection."
+  },
+  "media.payload": {
+    "title": "Payload",
+    "category": "media",
+    "short": "Choose a folder name for the setup payload."
+  },
+  "media.localRoot": {
+    "title": "Local Root",
+    "category": "media",
+    "short": "Specify a protected absolute cache path."
+  },
+  "media.cacheMedia": {
+    "title": "Cache Media",
+    "category": "media",
+    "short": "Request a local media cache when space permits."
+  },
+  "media.verifyBeforePromotion": {
+    "title": "Verify Before Promotion",
+    "category": "media",
+    "short": "Require verification before promoting replacement media."
+  },
+  "media.allowAutomaticGitPull": {
+    "title": "Allow Automatic Git Pull",
+    "category": "media",
+    "short": "Keep automatic Git pulls disabled."
+  },
+  "media.keepPrevious": {
+    "title": "Keep Previous",
+    "category": "media",
+    "short": "Retain the previous payload for recovery."
+  }
+}

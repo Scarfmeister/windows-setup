@@ -14,6 +14,13 @@ Follow the [profile editor plan](docs/profile-editor.md). Start after milestone 
 - [x] Add a file diff, selective commit and explicit push. Test unrelated staged work, offline operation, authentication failure and conflicting remote changes in disposable repositories.
 - [x] Complete the acceptance tests in the plan. Document how to run the editor from a checkout and how to edit without Git.
 
+## 1B. Profile editor usability and configuration management
+
+- [ ] Unify shared configuration under Default. Preserve explicit choices and review every affected computer before saving.
+- [ ] Edit Boolean choices directly. Support categories, inventory editing, section resets, promotion, expansion and persistent layout preferences.
+- [ ] Add editable help resources, coverage reporting, private local configuration and sanitized readiness checklists.
+- [ ] Verify local transactions, selective Git publication, redaction, legacy compatibility and desktop usability against disposable data.
+
 ## 2. Inventory and safe changes
 
 - [ ] Capture OS build, policies, application versions, startup entries, services, tasks, storage IDs and backup health. Record idle CPU, memory, disk activity and audio latency before tuning.
