@@ -14,7 +14,7 @@ from editor.model import ROOT, new_profile, read, setting
 from editor.window import Window
 from editor.pages import InventoryDialog, impact_dialog
 
-OUT = ROOT / "build" / "milestone-1b"
+OUT = ROOT / "build" / "milestone-1d"
 OUT.mkdir(parents=True, exist_ok=True)
 app = QApplication([])
 app.setStyle("Fusion")
@@ -36,7 +36,7 @@ def capture(widget, name):
     capture = widget.grab()
     capture.save(str(OUT / f"{name}.png"))
     capture.scaledToWidth(min(1080, widget.width()), Qt.SmoothTransformation).save(str(OUT / f"{name}-preview.png"))
-    print(name, widget.width(), widget.height())
+    print(name, widget.width(), widget.height(), widget.devicePixelRatioF())
 
 
 with TemporaryDirectory() as temp:
@@ -73,18 +73,29 @@ with TemporaryDirectory() as temp:
     window.resize(1920, 1080)
     capture(window, "applications")
     window.setMinimumSize(780, 510)
-    window.resize(1280, 800)
-    window.nav.setCurrentRow(1)
+    window.resize(1366, 768)
+    window.nav.open("windows")
+    window.locate("windows", "windows.longPaths")
     window.toggle()
     capture(window, "windows")
-    window.nav.setCurrentRow(7)
+    window.finder.start()
+    window.finder.setText("backup")
+    capture(window, "search")
+    window.finder.clear()
+    window.setMinimumSize(3440, 1440)
+    window.resize(3440, 1440)
+    window.locate("updates", "maintenance.updates.activeHoursLocal")
+    capture(window, "ultrawide")
+    window.setMinimumSize(780, 510)
+    window.resize(1366, 768)
+    window.nav.open("private")
     window.private.scope.setCurrentIndex(1)
     window.private.load()
     window.private.inputs["backupCredential"][0].setCurrentIndex(2)
     capture(window, "private")
-    window.nav.setCurrentRow(8)
+    window.nav.open("readiness")
     capture(window, "readiness")
-    window.nav.setCurrentRow(0)
+    window.nav.open("applications")
     window.selector.setCurrentText("Default")
     window.switch()
     wait()
@@ -108,8 +119,14 @@ with TemporaryDirectory() as temp:
     QTimer.singleShot(200, snapshot)
     QTimer.singleShot(2500, lambda: app.activeModalWidget() and app.activeModalWidget().reject())
     impact_dialog(window, review, preview=True)
+    window.setMinimumSize(1920, 1080)
+    window.resize(1920, 1080)
+    window.nav.open("review")
+    window.tabs.setCurrentWidget(window.views["Planning notes"])
+    capture(window, "planning")
+    window.setMinimumSize(780, 510)
     window.resize(940, 620)
-    window.nav.setCurrentRow(3)
+    window.nav.open("maintenance")
     capture(window, "laptop")
     window.discard = lambda: True
     window.close()

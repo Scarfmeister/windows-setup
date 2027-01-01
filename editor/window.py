@@ -1,26 +1,28 @@
 """On-demand profile editor. All validation and effective values come from Plan.ps1."""
 import json
 from copy import deepcopy
-from .workspace import (Workspace, DEFAULT, resolve, shared_app, shared_choices, reset,
+from .workspace import (Workspace, DEFAULT, shared_app, shared_choices, reset,
                         app_references, local_file, contents, encode)
 from .publication import guard_public
 from .pages import InventoryDialog, LocalPage, Readiness, impact_dialog
-from .help import PAGES, entry, details, group_for
+from .navigation import Navigation, Finder, search_index
+from .catalog import detail_html, review_text
+from .help import SETTINGS, PAGES, entry, details, group_for
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QThread
 from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QSizePolicy, QStackedWidget, QLabel, QListWidget, QLineEdit, QInputDialog,
-    QMessageBox, QFileDialog, QMenu, QTabWidget, QCheckBox, QSplitter,
+    QMessageBox, QFileDialog, QMenu, QTabWidget, QCheckBox, QSplitter, QTextBrowser,
 )
 from .model import (
-    ROOT, Document, names, new_profile, duplicate, plan, read, setting,
+    ROOT, PreviewSession, Document, names, new_profile, duplicate, plan, read, setting,
     preference, validate, atomic, inputs,
 )
 from .views import (
-    SCHEMA, Grid, Applications, ValueDialog, layout, page, button, combo,
-    hint, leaves, lookup, viewer, confirm, display,
+    SCHEMA, SettingTitle, Grid, Applications, ValueDialog, layout, page, button, combo,
+    hint, lookup, viewer, confirm, display,
 )
 from .gitview import GitView
 
@@ -99,19 +101,25 @@ class Window(QMainWindow):
         self.theme = button("Theme", self.toggle)
         for w in (self.selector, menu_button, self.state):
             top.addWidget(w)
-        top.addStretch()
+        self.finder = Finder(body)
+        self.finder.chosen.connect(self.locate)
+        top.addWidget(self.finder, 1)
+        top.addStretch(0)
+        QShortcut(QKeySequence("Ctrl+K"), self, activated=self.finder.start)
+        self.locations = {}
+        self.pending_location = None
+        self.last_computer = None
+        self.previous_page = None
+        self.app_cache = None
         self.more = button("Save all", lambda: self.save_scope("all"))
         for w in (self.undo, self.redo, self.theme, self.save, self.more):
             top.addWidget(w)
         box.addLayout(top)
         content = layout(True)
         side = layout()
-        self.nav = QListWidget()
-        self.nav.setFixedWidth(180)
-        self.nav.addItems(["Applications", "Windows", "Network & storage", "Maintenance",
-                           "Setup media", "Review", "Git", "Private", "Readiness"])
-        for i, key in enumerate(PAGES):
-            self.nav.item(i).setToolTip(details("pages", key))
+        self.nav = Navigation(self)
+        self.nav.itemExpanded.connect(self.layout_changed)
+        self.nav.itemCollapsed.connect(self.layout_changed)
         side.addWidget(self.nav)
         self.git_label = QLabel()
         self.git_label.setFixedWidth(169)
@@ -121,7 +129,7 @@ class Window(QMainWindow):
         self.pending.setWordWrap(True)
         side.addWidget(self.pending)
         side.addWidget(self.git_label)
-        side.addWidget(button("Review changes", lambda: self.nav.setCurrentRow(5)))
+        side.addWidget(button("Review changes", lambda: self.nav.open("review")))
         content.addLayout(side)
         self.stack = QStackedWidget()
         main = layout()
@@ -181,7 +189,7 @@ class Window(QMainWindow):
         self.apps.group.toggled.connect(lambda: setattr(self, "preferences_changed", True))
         self.apps.grid.setAccessibleName("Application preferences")
         self.grid.setAccessibleName("Configuration settings")
-        self.status = button("Checking…", lambda: self.nav.setCurrentRow(5))
+        self.status = button("Checking…", lambda: self.nav.open("review"))
         self.location = QLabel()
         self.location.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.location.setMinimumWidth(0)
@@ -190,17 +198,20 @@ class Window(QMainWindow):
         bottom.addWidget(self.status)
         bottom.addWidget(self.location, 1)
         box.addLayout(bottom)
-        self.nav.currentRowChanged.connect(self.navigate)
-        self.nav.setCurrentRow(0)
+        self.widgets = {"applications": self.apps, "review": self.review_page,
+                        "private": self.private, "readiness": self.ready, "git": self.git}
+        self.nav.changed.connect(self.navigate)
+        self.nav.open("applications")
         QShortcut(QKeySequence("Ctrl+F"), self, activated=self.search)
-        for i in range(9):
-            QShortcut(QKeySequence(f"Alt+{i+1}"), self, activated=lambda n=i: self.nav.setCurrentRow(n))
         self.style()
         self.open_root(root)
 
+    def layout_changed(self, *_):
+        self.preferences_changed = True
+
     def build_settings(self):
-        widget, box = page()
-        self.stack.addWidget(widget)
+        self.settings_page, box = page()
+        self.stack.addWidget(self.settings_page)
         bar = layout(True)
         self.query = QLineEdit()
         self.query.setPlaceholderText("Search this section   Ctrl+F")
@@ -213,16 +224,33 @@ class Window(QMainWindow):
         bar.addWidget(self.modified)
         bar.addWidget(self.different)
         box.addLayout(bar)
-        self.grid = Grid(["Setting", "Choice", "Effective", "Default", "Source", "Section"],
-                         [215, 102, 155, 155, 118, 190])
+        self.show_details = QCheckBox("Details")
+        self.show_details.setChecked(True)
+        bar.addWidget(self.show_details)
+        self.grid = Grid(["Setting", "Choice", "Effective", "Default", "Source", "Support", "Description"],
+                         [214, 100, 130, 120, 90, 112, 305])
+        self.grid.setItemDelegateForColumn(0, SettingTitle(self.grid))
         self.grid.changed.connect(lambda key, col, val: self.change(setting, key, val, val is None))
-        self.grid.sortItems(5)
+        self.grid.horizontalHeader().setSortIndicatorClearable(True)
+        self.grid.sortItems(-1)
         self.grid.itemSelectionChanged.connect(self.describe)
         self.grid.cellActivated.connect(self.edit_setting)
-        box.addWidget(self.grid)
-        self.explain = QLabel()
-        self.explain.setWordWrap(True)
-        box.addWidget(self.explain)
+        self.split = QSplitter(Qt.Horizontal)
+        self.split.setChildrenCollapsible(False)
+        self.split.addWidget(self.grid)
+        self.panel = QTextBrowser()
+        self.panel.setAccessibleName("Setting details")
+        self.panel.setOpenLinks(False)
+        self.panel.setMinimumWidth(218)
+        self.split.addWidget(self.panel)
+        self.split.setStretchFactor(0, 3)
+        self.split.setStretchFactor(1, 1)
+        self.show_details.toggled.connect(self.panel.setVisible)
+        self.show_details.toggled.connect(self.layout_changed)
+        self.show_details.toggled.connect(self.fit_columns)
+        self.split.splitterMoved.connect(self.layout_changed)
+        self.grid.horizontalHeader().geometriesChanged.connect(self.fit_columns)
+        box.addWidget(self.split)
         bar = layout(True)
         self.edit_btn = button("Edit value…", self.edit_setting)
         self.reset_btn = button("Use default", self.reset_setting)
@@ -234,15 +262,22 @@ class Window(QMainWindow):
         bar.addWidget(self.bulk_no)
         bar.addStretch()
         box.addLayout(bar)
-        self.fields = {}
-        for key in ("windows", "network", "maintenance", "media"):
-            self.fields.update(leaves(SCHEMA[key], key + "."))
-        self.fields.update({"machine." + k: SCHEMA["profile"][k]
-                            for k in ("hostShare", "sshServer", "rdpHost", "storage", "localLlm")})
+        self.fields = {path: lookup(SCHEMA, path.replace("machine.", "profile.", 1))
+                       for path in SETTINGS if not path.startswith(("site.", "volume."))}
+        self.by_page = {key: [] for key in PAGES}
+        for path in sorted(self.fields, key=lambda key: SETTINGS[key]["order"]):
+            self.by_page[SETTINGS[path]["page"]].append(path)
+
+    def fit_columns(self):
+        width = self.grid.viewport().width()
+        # The drawer repeats these fields when the table is narrow.
+        self.grid.setColumnHidden(6, width < 1100)
+        self.grid.setColumnHidden(5, width < 760 and self.show_details.isChecked())
+        self.grid.setColumnHidden(4, width < 635 and self.show_details.isChecked())
 
     def build_review(self):
-        widget, box = page()
-        self.stack.addWidget(widget)
+        self.review_page, box = page()
+        self.stack.addWidget(self.review_page)
         bar = layout(True)
         self.other = combo([])
         bar.addWidget(QLabel("Desired configuration"))
@@ -258,8 +293,10 @@ class Window(QMainWindow):
         split.addWidget(self.messages)
         self.tabs = QTabWidget()
         self.views = {}
-        for name in ("File diff", "Effective changes", "Overrides", "Resolved JSON", "Compare"):
+        for name in ("File diff", "Effective changes", "Overrides", "Resolved JSON", "Compare", "Planning notes"):
             self.views[name] = viewer()
+            if name == "Planning notes":
+                self.views[name].setLineWrapMode(self.views[name].LineWrapMode.WidgetWidth)
             self.tabs.addTab(self.views[name], name)
         split.addWidget(self.tabs)
         split.setSizes([160, 430])
@@ -283,6 +320,9 @@ class Window(QMainWindow):
             QHeaderView::section {{background:{alt};padding:6px;border:0;border-right:1px solid {line};
                 border-bottom:1px solid {line};font-weight:600;}}
             QListWidget::item,QMenu::item {{padding:8px;}}
+            QTreeWidget::item {{padding:4px 1px;}}
+            QTreeWidget::item:selected {{background:{selected};color:{ink};}}
+            QTextBrowser {{background:{panel};border:1px solid {line};padding:8px;}}
             QListWidget::item:selected,QMenu::item:selected,QPushButton:hover {{background:{selected};}}
             QPushButton#primary:enabled {{background:{accent};color:white;font-weight:600;}}
             QPushButton:disabled,QComboBox:disabled {{color:#85909c;}}
@@ -343,6 +383,7 @@ class Window(QMainWindow):
         else:
             if getattr(self, "preferences_changed", False):
                 self.remember()
+            self.session.close()
             event.accept()
 
     def folder(self):
@@ -355,7 +396,15 @@ class Window(QMainWindow):
         files = names(root)
         workspace = Workspace(root)
         first = workspace.get(files[0] if files else DEFAULT)
+        if hasattr(self, "session"):
+            self.session.close()
+        self.session = PreviewSession(root)
         self.root = root
+        self.locations.clear()
+        self.last_computer = None
+        self.app_cache = None
+        self.nav.back.clear()
+        self.nav.forward.clear()
         self.preferences_changed = False
         self.ws = workspace
         self.defaults = self.ws.shared
@@ -372,6 +421,16 @@ class Window(QMainWindow):
         self.style()
         self.density.setCurrentText(str(self.preferences.get("density", "Compact")))
         self.apps.group.setChecked(self.preferences.get("group", False) is True)
+        self.show_details.setChecked(self.preferences.get("details", True) is True)
+        sizes = self.preferences.get("split")
+        if not (isinstance(sizes, list) and len(sizes) == 2 and all(type(x) is int and 0 < x < 20000 for x in sizes)):
+            sizes = [750, 285]
+        self.split.setSizes(sizes)
+        collapsed = self.preferences.get("collapsed", [])
+        for label, group in self.nav.groups.items():
+            group.setExpanded(not isinstance(collapsed, list) or label not in collapsed)
+        key = self.preferences.get("page")
+        self.nav.open(key if isinstance(key, str) and key in PAGES else "applications", False)
         self.preferences_changed = False
 
     @property
@@ -388,6 +447,8 @@ class Window(QMainWindow):
         if doc is not self.ws.default and doc not in self.ws.docs:
             self.ws.docs.append(doc)
         self.doc = doc
+        if not self.shared:
+            self.last_computer = doc
         self.original = {}
         self.current = {}
         self.preview()
@@ -513,14 +574,18 @@ class Window(QMainWindow):
         self.current = {}
         self.indicate()
         def compute():
-            requests = [self.ws.request(self.doc)]
-            if not self.original and (self.doc.dirty or self.ws.default.dirty):
+            request = self.ws.request(self.doc)
+            if self.doc.dirty or self.ws.default.dirty:
+                saved = dict(shared=self.ws.default.saved["settings"])
                 if self.shared:
-                    requests.append(dict(template=True))
+                    saved["template"] = True
                 else:
-                    requests.append(dict(pc=self.doc.saved if self.doc.path else new_profile(name)))
-            results = resolve(self.root, requests)
-            return results[0], self.original or results[-1]
+                    saved["pc"] = self.doc.saved if self.doc.path else new_profile(name)
+                request["impactPrevious"] = True
+                before, after = self.session.resolve([saved, request])
+                return after, before
+            result = self.session.resolve([request])[0]
+            return result, result
         self.run(compute, self.render)
 
     def indicate(self):
@@ -561,14 +626,18 @@ class Window(QMainWindow):
         self.indicate()
         self.grid.setColumnHidden(3, self.shared)
         self.apps.grid.setColumnHidden(5, self.shared)
-        self.apps.load(result, self.shared)
-        ready = deepcopy(result)
+        signature = (self.shared, result.get("applications"), result.get("overlaps"))
+        if signature != self.app_cache:
+            self.apps.load(result, self.shared)
+            self.app_cache = signature
+        self.finder.index = list(search_index(self.ws.shared["applications"]["apps"]))
+        ready = {"readiness": deepcopy(result.get("readiness", {}))}
         for row in ready.get("readiness", {}).get("items", []):
             file = "site.json" if row["source"] == "site" else f"computers/{self.doc.data['name']}.json"
             if row["status"] == "Saved locally" and file in self.ws.private_dirty:
                 row["status"] = "Local draft"
         self.ready.load(ready, self.shared)
-        if self.nav.currentRow() == 7:
+        if self.nav.active == "private":
             self.private.load()
         self.apps.setEnabled(not self.doc.read_only)
         self.messages.clear()
@@ -576,6 +645,10 @@ class Window(QMainWindow):
             for text in result.get(category, []):
                 self.messages.addItem(f"{category.upper()}    {text}")
                 self.messages.item(self.messages.count()-1).setToolTip(text)
+        changes = result.pop("impact", [])
+        self.views["Planning notes"].setPlainText(
+            review_text(self.doc.data["name"], changes, result.get("assessment", {})) +
+            "".join("\n\n" + error for error in result.get("errors", [])))
         diffs = [d.diff() for d in [self.ws.default] + self.ws.docs if d.dirty]
         if self.ws.private_dirty:
             diffs.append("Private changes pending. Contents hidden.")
@@ -599,12 +672,15 @@ class Window(QMainWindow):
         self.views["Compare"].clear()
         self.settings_rows()
         if self.doc.read_only or not result.get("settings"):
-            self.nav.setCurrentRow(5)
-            self.tabs.setCurrentIndex(0)
+            self.nav.open("review")
+            self.tabs.setCurrentWidget(self.views["File diff"])
             if self.doc.read_only:
                 self.views["File diff"].setPlainText(self.doc.raw.decode("utf-8-sig"))
             elif self.doc.undo:
                 self.messages.addItem("Undo the invalid edit with Ctrl+Z to restore the previous preview.")
+        elif self.pending_location:
+            location, self.pending_location = self.pending_location, None
+            self.locate(*location)
         if getattr(self, "save_as_pending", False):
             self.save_as_pending = False
             self.save_file()
@@ -614,7 +690,7 @@ class Window(QMainWindow):
         if not name:
             return self.error("No other profile available.")
         def compute():
-            other = resolve(self.root, [self.ws.request(self.ws.get(name))])[0]
+            other = self.session.resolve([self.ws.request(self.ws.get(name))])[0]
             left, right = effective(self.current), effective(other)
             if self.shared or name == DEFAULT:
                 left.pop("machine", None)
@@ -623,52 +699,104 @@ class Window(QMainWindow):
             return "\n".join(lines)
         def show(text):
             self.views["Compare"].setPlainText(text)
-            self.tabs.setCurrentIndex(4)
+            self.tabs.setCurrentWidget(self.views["Compare"])
         self.run(compute, show)
 
-    def navigate(self, index):
-        self.stack.setCurrentIndex([0, 1, 1, 1, 1, 2, 3, 4, 5][index])
-        page_info = entry("pages", PAGES[index])
-        self.title.setText(page_info.get("category", "Configuration") + "   /   " + page_info.get("title", self.nav.item(index).text()))
-        self.intro.setText(page_info.get("short", "Review configuration before saving."))
-        self.tools.setVisible(index < 5)
-        self.legend.setVisible(index < 5)
-        if index == 7:
+    def navigate(self, key):
+        if self.previous_page and self.previous_page not in self.widgets:
+            self.locations[self.previous_page] = (self.query.text(), self.grid.selected(),
+                                                  self.grid.verticalScrollBar().value())
+        self.previous_page = key
+        self.layout_changed()
+        info = PAGES[key]
+        self.stack.setCurrentWidget(self.widgets.get(key, self.settings_page))
+        self.title.setText(info["category"] + "   /   " + info["title"])
+        self.intro.setText(entry("pages", key).get("short", "Review configuration before saving."))
+        editable = key == "applications" or key not in self.widgets
+        self.tools.setVisible(editable)
+        self.legend.setVisible(editable)
+        if key == "applications":
+            self.promote.setEnabled(True)
+            self.default_link.setEnabled(True)
+        if key == "private":
             self.guard(self.private.load)
         elif self.local_changed:
             self.preview()
-        if 1 <= index <= 4:
-            self.query.clear()
+        if key not in self.widgets:
+            query, selection, scroll = self.locations.get(key, ("", [], 0))
+            self.query.blockSignals(True)
+            self.query.setText(query)
+            self.query.blockSignals(False)
             self.settings_rows()
-        if index == 6:
+            if selection:
+                self.grid.reveal(selection[0], focus=False)
+            self.grid.verticalScrollBar().setValue(scroll)
+        if key == "git":
             self.git.refresh()
 
     def search(self):
-        query = self.apps.query if self.nav.currentRow() == 0 else self.query
+        if self.nav.active != "applications" and self.nav.active in self.widgets:
+            return self.finder.start()
+        query = self.apps.query if self.nav.active == "applications" else self.query
         query.setFocus()
         query.selectAll()
 
+    def locate(self, page, key):
+        if self.job:
+            self.pending_location = page, key
+            return
+        if page != "applications" and key.startswith(("machine.", "volume.")) and self.shared:
+            if self.last_computer not in self.ws.docs:
+                return self.error("Select or create a computer to view this setting.")
+            self.pending_location = page, key
+            self.use(self.last_computer)
+            return
+        self.nav.open(page)
+        if self.job:
+            self.pending_location = page, key
+            return
+        if not key:
+            self.nav.setFocus()
+        elif page == "applications":
+            if key not in self.apps.rows:
+                return self.nav.open("review")
+            self.apps.grid.collapsed.discard(self.apps.rows[key]["category"])
+            self.apps.filter.setCurrentIndex(0)
+            self.apps.category.setCurrentIndex(0)
+            self.apps.query.clear()
+            self.apps.grid.heights()
+            self.apps.grid.reveal(key)
+        elif page == "private":
+            field = key.split(".")[1]
+            if field == "prompt":
+                field = next(iter(self.private.inputs))
+            self.private.focus_field(field)
+        else:
+            self.modified.setChecked(False)
+            self.different.setChecked(False)
+            self.query.clear()
+            if key.startswith("volume."):
+                self.grid.reveal("machine.storage")
+                self.edit_setting(child=key.split(".")[1])
+            else:
+                self.grid.reveal(key)
+
     def jump(self, item):
         text = item.text()
-        for path in sorted(self.fields, key=len, reverse=True):
-            if path.removeprefix("machine.") in text:
-                self.modified.setChecked(False)
-                self.nav.setCurrentRow({"windows": 1, "network": 2, "machine": 2,
-                                        "maintenance": 3, "media": 4}[path.split(".")[0]])
-                self.query.setText(path)
-                self.grid.selectRow(0)
-                self.grid.setFocus()
-                return
-        self.nav.setCurrentRow(0)
-        self.apps.filter.setCurrentIndex(7 if "overlap" in text else 5 if "ERROR" in text else 6)
+        for path in sorted(SETTINGS, key=len, reverse=True):
+            if path.removeprefix("machine.").removeprefix("site.") in text:
+                return self.locate(SETTINGS[path]["page"], path)
+        for key in self.apps.rows:
+            if "applications " + key + " " in text:
+                return self.locate("applications", key)
+        self.nav.open("applications")
+        self.apps.filter.setCurrentText("Overlaps" if "overlap" in text else "Conflicts" if "ERROR" in text else "Missing information")
         self.apps.query.clear()
 
     def settings_rows(self):
-        idx = self.nav.currentRow()
-        if not 1 <= idx <= 4 or not self.doc:
+        page = self.nav.active
+        if page in self.widgets or not self.doc:
             return
-        prefixes = [(), ("windows.", "machine.localLlm"), ("network.", "machine."),
-                    ("maintenance.",), ("media.",)][idx]
         result = self.current
         rows, keys, checks, tips = [], [], {}, {}
         def pretty(value):
@@ -679,57 +807,74 @@ class Window(QMainWindow):
             if isinstance(value, bool):
                 return "Yes" if value else "No"
             return "None" if value is None else str(value)
-        for path, rule in self.fields.items():
-            if not path.startswith(prefixes) or (idx == 2 and path == "machine.localLlm"):
-                continue
-            machine = path.startswith("machine.")
+        for path in self.by_page[page] if result.get("settings") else ():
+            rule = self.fields[path]
+            meta = SETTINGS[path]
+            machine = meta.get("storage") == "computer"
             if machine and self.shared:
                 continue
-            overridden = path in result.get("overrides", [])
+            state = result["assessment"][path]
+            source = state["source"]
+            overridden = source == "Override"
             if not self.shared and self.modified.isChecked() and not overridden:
                 continue
-            try:
-                value = lookup(result, path if machine else "settings." + path)
-                default = None if machine else lookup(self.defaults, path)
-            except (KeyError, TypeError):
-                continue
+            value = lookup(result, path if machine else "settings." + path)
+            default = None if machine else lookup(self.defaults, path)
             if not self.shared and self.different.isChecked() and (machine or default == value):
                 continue
-            record = entry(group_for(path), path)
-            title = record.get("title", path)
-            section = path.rsplit(".", 1)[0]
-            source = "Computer" if machine else "Shared" if self.shared else "Override" if overridden else DEFAULT
-            if self.query.text().casefold() not in (path + title + pretty(value) + hint(path)).casefold():
+            title = entry(group_for(path), path).get("title", path)
+            description = details(group_for(path), path)
+            if self.query.text().casefold() not in (path + meta["section"] + pretty(value) + description).casefold():
                 continue
+            fixed = not machine and not meta.get("inherit", True)
             choice = pretty(value) if machine or self.shared or overridden else "Default"
             if isinstance(value, bool):
-                tri = not machine and not self.shared and rule == "bool"
-                checks[path, 1] = (None if tri and not overridden else value, tri, rule == "bool")
-                if rule != "bool":
-                    choice = "Fixed"
-            elif self.shared or machine:
-                choice = "Edit…"
-            tips[path, 0] = details(group_for(path), path) or path
+                tri = not machine and not self.shared and not fixed
+                checks[path, 1] = (None if tri and not overridden else value, tri, not fixed and not self.doc.read_only)
+            elif machine or self.shared or overridden:
+                choice = "Override" if overridden else "Edit…"
+            tips[path, 0] = description or path
             keys.append(path)
-            rows.append([title, choice, pretty(value), "—" if machine else pretty(default), source, section])
+            if rule == "hours":
+                def hours(pair):
+                    return f"{pair[0]:02}:00 – {pair[1]:02}:00"
+                value, default = hours(value), hours(default)
+            rows.append([title + "\n" + meta["section"] + "  /  " + hint(path),
+                         "Fixed" if fixed else choice, pretty(value), "—" if machine else pretty(default),
+                         source, state["compatibility"], meta["section"] + "  /  " + hint(path)])
+        self.fit_columns()
         self.grid.fill(rows, keys=keys, checks=checks, tips=tips)
+        if keys and not self.grid.selected():
+            self.grid.setCurrentCell(0, 0)
         self.describe()
 
     def describe(self):
         selected = self.grid.selected()
         path = selected[0] if selected else ""
-        self.explain.setText((path + "   /   " + hint(path)) if path else "Select a setting for details. Press Enter to edit.")
-        self.edit_btn.setEnabled(len(selected) == 1 and not self.doc.read_only)
+        editable = path and (path.startswith("machine.") or SETTINGS[path].get("inherit", True))
+        self.edit_btn.setEnabled(bool(editable) and len(selected) == 1 and not self.doc.read_only)
         self.reset_btn.setEnabled(any(p in self.current.get("overrides", []) for p in selected))
         for control in (self.bulk_yes, self.bulk_no):
             control.setEnabled(bool(selected) and all(self.fields[p] == "bool" for p in selected))
+        self.promote.setEnabled(all(SETTINGS[p].get("inherit", True) for p in selected))
+        self.default_link.setEnabled(all(not p.startswith("machine.") for p in selected))
+        if not path:
+            self.panel.setPlainText("Select a setting for details. Press Enter to edit.")
+            return
+        row = self.grid.selectionModel().selectedRows()[0].row()
+        values = [(self.grid.horizontalHeaderItem(i).text(), self.grid.item(row, i).text()) for i in (1, 3, 2, 4)]
+        if SETTINGS[path].get("units"):
+            values.append(("Units", SETTINGS[path]["units"]))
+        self.panel.setHtml(detail_html(path, self.current["assessment"], values))
 
-    def edit_setting(self):
+    def edit_setting(self, *_, child=None):
         if not self.edit_btn.isEnabled():
             return
         path = self.grid.selected()[0]
         value = lookup(self.current, path if path.startswith("machine.") else "settings." + path)
         dialog = ValueDialog(self, path, self.fields[path], value)
+        if child:
+            dialog.control.focus_field(child)
         if dialog.exec():
             self.change(setting, path, dialog.value, self.fields[path] == "bool" and dialog.value is None)
 
@@ -745,31 +890,36 @@ class Window(QMainWindow):
         self.bulk()
 
     def reset_scope(self, everything):
-        section = None if everything else ["applications", "windows", "network", "maintenance", "media"][self.nav.currentRow()]
-        if not self.shared and not self.doc.read_only and QMessageBox.question(self, "Use default", f"Reset {section or 'all shared choices'} to Default? Machine fields stay unchanged.",
+        key = self.nav.active
+        label = "all shared choices" if everything else PAGES[key]["title"]
+        if not self.shared and not self.doc.read_only and QMessageBox.question(
+                self, "Use default", f"Reset {label} to Default? Machine fields stay unchanged.",
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
-            self.change(reset, section)
+            if everything or key == "applications":
+                self.change(reset, None if everything else key)
+            else:
+                def clear_page(data):
+                    for path in self.by_page[key]:
+                        if path in self.current["overrides"]:
+                            setting(data, path, None, True)
+                self.change(clear_page)
 
     def app_choice(self, ids, field, choice):
         self.change(shared_choices if self.shared else preference, ids, field, choice)
 
     def go_default(self):
-        app = self.nav.currentRow() == 0
+        app = self.nav.active == "applications"
         selection = (self.apps.grid if app else self.grid).selected()
         if not app and selection and selection[0].startswith("machine."):
             return self.error("This setting belongs to a computer only.")
-        self.use(self.ws.default)
         if selection:
-            if app:
-                self.apps.filter.setCurrentIndex(0)
-                self.apps.query.setText(selection[0])
-            else:
-                self.query.setText(selection[0])
+            self.pending_location = self.nav.active, selection[0]
+        self.use(self.ws.default)
 
     def promote_selected(self):
-        app = self.nav.currentRow() == 0
+        app = self.nav.active == "applications"
         selected = (self.apps.grid if app else self.grid).selected()
-        if not selected or any(k.startswith("machine.") for k in selected):
+        if not selected or (not app and any(not SETTINGS[k].get("inherit", True) for k in selected)):
             return self.error("Select one or more shared settings.")
         def promote(data):
             for key in selected:
@@ -839,7 +989,7 @@ class Window(QMainWindow):
             atomic(dest, ("\n".join(lines) + "\n").encode(), lambda _: None, False)
 
     def expand_row(self):
-        (self.apps.grid if self.nav.currentRow() == 0 else self.grid).toggle_row()
+        (self.apps.grid if self.nav.active == "applications" else self.grid).toggle_row()
 
     def resize_rows(self, density):
         self.density.blockSignals(True)
@@ -858,7 +1008,10 @@ class Window(QMainWindow):
             path = local_file(self.root, "preferences.json", writing=True)
             raw = contents(path)
             settings = dict(self.preferences, dark=self.dark, density=self.density.currentText(),
-                            group=self.apps.group.isChecked())
+                            group=self.apps.group.isChecked(), page=self.nav.active,
+                            collapsed=[k for k, group in self.nav.groups.items() if not group.isExpanded()],
+                            details=self.show_details.isChecked(),
+                            split=self.split.sizes() if self.show_details.isChecked() else self.preferences.get("split"))
             def check(tmp):
                 if contents(path) != raw:
                     raise ValueError("Preferences changed.")

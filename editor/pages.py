@@ -234,15 +234,12 @@ class Readiness(QWidget):
         field = self.grid.key(row)
         if field in SCHEMA["site"]:
             w.private.scope.setCurrentIndex(int(self.grid.item(row, 2).text() != "site"))
-            w.nav.setCurrentRow(7)
+            w.nav.open("private")
             w.private.focus_field(field)
         elif self.grid.item(row, 2).text() == "Application ID":
-            w.nav.setCurrentRow(0)
-            w.apps.filter.setCurrentIndex(0)
-            w.apps.category.setCurrentIndex(0)
-            w.apps.query.setText(field)
+            w.locate("applications", field)
         else:
-            w.nav.setCurrentRow(5)
+            w.nav.open("review")
 
 
 def impact_dialog(parent, review, preview=False):
@@ -270,8 +267,16 @@ def impact_dialog(parent, review, preview=False):
         view = viewer()
         view.setPlainText(text)
         tabs.addTab(view, label)
+    from .catalog import review_text
+    notes = viewer()
+    notes.setLineWrapMode(notes.LineWrapMode.WidgetWidth)
+    notes.setPlainText("\n\n".join(
+        review_text(name, [dict(path=k, previous=a, proposed=b, source=src)
+                           for pc, k, a, b, src in review.rows if pc == name], assessment)
+        for name, assessment in review.assessments.items()))
+    tabs.addTab(notes, "Planning notes")
     if review.errors:
-        tabs.setCurrentIndex(2)
+        tabs.setCurrentWidget(view)
     controls = QDialogButtonBox(QDialogButtonBox.Cancel)
     if not preview and not review.errors:
         controls.addButton("Save reviewed files", QDialogButtonBox.AcceptRole)

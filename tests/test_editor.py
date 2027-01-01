@@ -265,8 +265,8 @@ class Desktop(Fixture):
         for width, height in [(900, 580), (1920, 1080), (3440, 1440)]:
             w.resize(width, height)
             w.toggle()
-            for i in range(9):
-                w.nav.setCurrentRow(i)
+            for i in w.nav.pages:
+                w.nav.open(i)
                 self.app.processEvents()
                 self.assertLessEqual(w.save.geometry().right(), w.width())
                 self.assertGreater(w.stack.width(), 500)
@@ -275,11 +275,95 @@ class Desktop(Fixture):
                     folder.mkdir(parents=True, exist_ok=True)
                     w.grab().save(str(folder / f"view{i}.png"))
         w.activateWindow()
-        w.nav.setCurrentRow(0)
+        w.nav.open("applications")
         QTest.keyClick(w, Qt.Key_F, Qt.ControlModifier)
         self.app.processEvents()
         self.assertTrue(w.apps.query.hasFocus())
         self.assertEqual(self.snapshot(), before)
+
+    def test_catalog_navigation_search_and_preferences(self):
+        from editor.help import SETTINGS, PAGES
+        w = self.window
+        w.activateWindow()
+        self.app.processEvents()
+        self.assertEqual(set(w.nav.pages), set(PAGES))
+        self.assertEqual(set(w.current["assessment"]), set(SETTINGS))
+        child = w.session.process
+        w.nav.groups["Maintenance"].setExpanded(False)
+        w.apps.query.setFocus()
+        QTest.keyClick(w, Qt.Key_K, Qt.ControlModifier)
+        self.assertTrue(w.finder.hasFocus())
+        QTest.keyClicks(w.finder, "activeHoursLocal")
+        self.assertIn("maintenance.updates.activeHoursLocal", w.finder.results.item(0).text())
+        QTest.keyClick(w.finder, Qt.Key_Return)
+        self.assertEqual(w.nav.active, "updates")
+        self.assertTrue(w.nav.groups["Maintenance"].isExpanded())
+        self.assertEqual(w.grid.selected(), ["maintenance.updates.activeHoursLocal"])
+        self.assertIn("Compatibility", w.panel.toPlainText())
+        self.assertIn("Deployment missing", w.panel.toPlainText())
+        QTest.keyClick(w, Qt.Key_Left, Qt.AltModifier)
+        self.assertEqual(w.nav.active, "applications")
+        QTest.keyClick(w, Qt.Key_Right, Qt.AltModifier)
+        self.assertEqual(w.grid.selected(), ["maintenance.updates.activeHoursLocal"])
+        w.finder.start()
+        w.finder.setText("Discord")
+        self.assertEqual(w.finder.results.currentItem().data(Qt.UserRole)[1], "Discord")
+        w.apps.group.setChecked(True)
+        w.apps.grid.collapsed.add("Communication")
+        w.apps.category.setCurrentText("Gaming")
+        QTest.keyClick(w.finder, Qt.Key_Return)
+        self.assertEqual(w.apps.grid.selected(), ["Discord"])
+        self.assertFalse(w.apps.grid.isRowHidden(w.apps.grid.currentRow()))
+        w.locate("private", "site.sshUsers")
+        self.assertTrue(w.private.inputs["sshUsers"][0].hasFocus())
+        w.finder.start()
+        w.finder.setText("Engineering and CAD")
+        self.assertEqual(w.finder.results.item(0).data(Qt.UserRole)[1], "KiCad")
+        QTest.keyClick(w.finder, Qt.Key_Escape)
+        self.assertFalse(w.finder.results.isVisible())
+        self.assertEqual(w.nav.active, "private")
+        self.assertIs(w.session.process, child)
+        w.nav.groups["Performance"].setExpanded(False)
+        w.show_details.setChecked(False)
+        w.remember()
+        prefs = read(self.root / "local/preferences.json")
+        self.assertEqual(prefs["page"], "private")
+        self.assertFalse(prefs["details"])
+        self.assertIn("Performance", prefs["collapsed"])
+        w.close()
+        self.assertIsNotNone(child.poll())
+
+    def test_catalog_policy_controls_scope_reset_and_review(self):
+        w = self.window
+        w.locate("network", "network.share.guest")
+        self.assertFalse(w.edit_btn.isEnabled())
+        self.assertFalse(w.grid.item(w.grid.currentRow(), 1).flags() & Qt.ItemIsUserCheckable)
+        w.locate("network", "machine.sshServer")
+        self.assertFalse(w.grid.item(w.grid.currentRow(), 1).flags() & Qt.ItemIsUserTristate)
+        self.assertFalse(w.promote.isEnabled())
+        w.change(setting, "windows.longPaths", True)
+        self.wait()
+        notes = w.views["Planning notes"].toPlainText()
+        for text in ("Override", "longPaths", "Administrator", "Compatibility", "Risk", "Reversible"):
+            self.assertIn(text, notes)
+        w.change(setting, "windows.fastStartup", True)
+        self.wait()
+        w.locate("power", "windows.fastStartup")
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+            w.reset_scope(False)
+            self.wait()
+        self.assertEqual(w.doc.data["settings"], {"windows": {"longPaths": True}})
+        self.assertTrue(w.doc.data["sshServer"])
+        w.locate("windows", "windows.longPaths")
+        w.go_default()
+        self.wait()
+        self.assertTrue(w.shared)
+        self.assertEqual(w.grid.selected(), ["windows.longPaths"])
+        w.locate("network", "machine.sshServer")
+        self.wait()
+        self.assertFalse(w.shared)
+        self.assertEqual(w.grid.selected(), ["machine.sshServer"])
+        self.assertTrue(w.doc.dirty)
 
     def test_bulk_edit_migrate_save_reopen_and_history(self):
         w = self.window
@@ -292,7 +376,7 @@ class Desktop(Fixture):
         w.apps.apply.click()
         self.wait()
         self.assertTrue(w.doc.data["loginOverrides"]["Discord"])
-        w.nav.setCurrentRow(1)
+        w.nav.open("windows")
         w.query.setText("windows.longPaths")
         w.grid.selectRow(0)
         with patch.object(ValueDialog, "exec", lambda dlg: setattr(dlg, "value", False) or 1):
@@ -342,7 +426,7 @@ class Desktop(Fixture):
     def test_default_controls_keyboard_promotion_and_draft_switch(self):
         w = self.window
         self.assertEqual(w.selector.itemText(0), "Default")
-        w.nav.setCurrentRow(1)
+        w.nav.open("windows")
         w.query.setText("windows.longPaths")
         g = w.grid
         self.assertEqual(g.item(0, 1).checkState(), Qt.PartiallyChecked)
@@ -383,7 +467,7 @@ class Desktop(Fixture):
         self.assertGreater(apps.grid.rowCount(), 0)
         self.assertLess(apps.grid.rowCount(), 42)
         apps.category.setCurrentIndex(0)
-        apps.query.setText("Voice and text")
+        apps.query.setText("Join voice calls")
         g = apps.grid
         self.assertEqual(g.key(0), "Discord")
         item = g.item(0, 3)
@@ -418,7 +502,7 @@ class Desktop(Fixture):
 
     def test_private_and_readiness_controls(self):
         w = self.window
-        w.nav.setCurrentRow(7)
+        w.nav.open("private")
         p = w.private
         p.scope.setCurrentIndex(1)
         p.load()
@@ -429,7 +513,7 @@ class Desktop(Fixture):
             w.save_scope("private")
             self.wait()
         self.assertFalse(w.ws.private_dirty)
-        w.nav.setCurrentRow(8)
+        w.nav.open("readiness")
         row = next(i for i in range(w.ready.grid.rowCount()) if w.ready.grid.key(i) == "backupCredential")
         self.assertEqual(w.ready.grid.item(row, 1).text(), "During installation")
         file = self.root.parent / "checklist.txt"
@@ -437,7 +521,7 @@ class Desktop(Fixture):
             w.checklist()
         self.assertIn("backupCredential", file.read_text(encoding="utf-8"))
         w.ready.jump(row, 0)
-        self.assertEqual(w.nav.currentRow(), 7)
+        self.assertEqual(w.nav.active, "private")
 
     def test_inventory_dialog_and_default_application_checks(self):
         from editor.pages import InventoryDialog
@@ -483,7 +567,7 @@ class Desktop(Fixture):
         git("remote", "add", "origin", str(remote))
         git("push", "origin", "main")
         Document(self.root, new_profile("ExtraPC")).save()
-        w.nav.setCurrentRow(6)
+        w.nav.open("git")
         view = w.git
         self.assertEqual(view.files.count(), 1)
         view.files.setCurrentRow(0)

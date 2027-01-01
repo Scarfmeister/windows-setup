@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt, Signal, QTimer, QItemSelectionModel
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QSpinBox, QTableWidget,
-    QTableWidgetItem, QVBoxLayout, QWidget,
+    QStyledItemDelegate, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from .model import ROOT, read
@@ -71,22 +71,21 @@ def display(value):
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
-def leaves(schema: dict, prefix=""):
-    for key, rule in schema.items():
-        if key == "version":
-            continue
-        path = prefix + key
-        if isinstance(rule, dict):
-            yield from leaves(rule, path + ".")
-        else:
-            yield path, rule
-
-
 def lookup(obj, path):
     for part in path.split("."):
         obj = obj[part]
     return obj
 
+
+
+class SettingTitle(QStyledItemDelegate):
+    """Keep compact titles intact while exposing descriptions in expanded rows."""
+
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        grid = self.parent()
+        if not grid.isColumnHidden(6) or (grid.density == "Compact" and index.data(Qt.UserRole) not in grid.expanded):
+            option.text = index.data().splitlines()[0]
 
 
 class Grid(QTableWidget):
@@ -130,6 +129,16 @@ class Grid(QTableWidget):
 
     def selected(self):
         return [self.key(i.row()) for i in self.selectionModel().selectedRows() if self.key(i.row())]
+
+    def reveal(self, key, focus=True):
+        for row in range(self.rowCount()):
+            if self.key(row) == key:
+                self.setCurrentCell(row, 0)
+                self.selectRow(row)
+                self.scrollToItem(self.item(row, 0), self.ScrollHint.EnsureVisible)
+                if focus:
+                    self.setFocus()
+                return
 
     def fill(self, rows, *, keys=None, checks=None, sections=None, tips=None):
         selected = set(self.selected())
@@ -275,6 +284,17 @@ class StorageForm(QWidget):
                 form.addRow(label, control)
                 self.managed.toggled.connect(control.setEnabled)
                 control.setEnabled(self.managed.isChecked())
+
+            self.policy = QLabel("Format volume   /   Fixed off")
+            self.policy.setFocusPolicy(Qt.StrongFocus)
+            self.policy.setToolTip(details("storage", "volume.format"))
+            form.addRow(self.policy)
+
+    def focus_field(self, field):
+        control = self.policy if field == "format" else getattr(self, field)
+        control.setToolTip(details("storage", "volume." + field))
+        control.setStyleSheet("border: 2px solid #4098bd;")
+        (control if control.isEnabled() else self.managed).setFocus()
 
     def result(self):
         if self.rule == "drives":
