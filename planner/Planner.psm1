@@ -1,6 +1,12 @@
 . "$PSScriptRoot/Validation.ps1"
 . "$PSScriptRoot/Readiness.ps1"
-$schema = Read-Document "$PSScriptRoot/schema.json"
+. "$PSScriptRoot/Catalog.ps1"
+. "$PSScriptRoot/Impact.ps1"
+try {
+    $schema = Read-Document "$PSScriptRoot/schema.json"
+    $book = Read-Document "$PSScriptRoot/catalog.json"
+    Assert-Catalog $book $schema "$PSScriptRoot/../resources/help/en-US"
+} catch { $catalogError = "Settings catalog: $($_.Exception.Message)" }
 
 function Merge-Settings($Target, $Source, $Prefix) {
     foreach ($field in $Source.psobject.Properties) {
@@ -32,6 +38,7 @@ function Get-Choice($Flag) {
 
 function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
     $ErrorActionPreference = 'Stop'
+    if ($catalogError) { throw $catalogError }
     $names = @(Get-Names $Root)
     if ($null -ne $Request.names) { $names = @($Request.names) }
     if ($Request.template) {
@@ -59,6 +66,8 @@ function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
     if ($Request.template) { $pc | Add-Member NoteProperty version 1 }
     elseif ($pc.version -eq 2) {
         Assert-Shape $pc.settings $types settings $true
+        # Preserve the original shared document for masked impact comparisons.
+        $settings = Read-Data $defaults
         $paths = @(Merge-Settings $settings $pc.settings '')
         # Validate the envelope separately from sparse settings.
         $base = $pc.psobject.Copy()
@@ -128,8 +137,9 @@ function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
     $unknownPackages = @($rows | Where-Object { $_.selected -and $_.missingPackage } | ForEach-Object { $_.id })
     if ($unknownPackages.Count) { $warnings += "Missing WinGet IDs - $($unknownPackages -join ', ')" }
     if ($catalog.explicitUninstall.Count) { $warnings += 'Explicit uninstall requests require separate review' }
-    if ($windows.pdfReader -cnotin $selected) { $errors += 'windows.pdfReader must reference a selected app' }
-    if ($windows.python.installer -cnotin $selected) { $errors += 'windows.python.installer must reference a selected app' }
+    $problems = [Collections.Generic.List[string]]::new()
+    $assessment = Get-Assessment $book.settings $settings $pc $paths $Request.target $selected $problems
+    $errors += $problems.ToArray()
     foreach ($item in $maint.backup.include) {
         if ($item -in $maint.backup.exclude) { $errors += "maintenance.backup includes and excludes $item" }
     }
@@ -138,7 +148,7 @@ function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
         if ($item -notin $windows.protect -or $item -in ($windows.disable + $windows.removeAfterReview)) { $errors += "windows.protect preserve $item" }
     }
     if ($Request.template) {
-        return [ordered]@{kind='Shared template';settings=$settings;applications=@($rows);overrides=@()
+        return [ordered]@{kind='Shared template';assessment=$assessment;settings=$settings;applications=@($rows);overrides=@()
             overlaps=@($overlaps);errors=$errors;warnings=$warnings;unresolved=@();machine=@{}}
     }
     if ($net.share.owner -cnotin ($names + $pc.name)) { $errors += 'network.share.owner missing profile' }
@@ -185,6 +195,7 @@ function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
         if ($pc.$role) { $admin += "machine.$role" }
     }
     [ordered]@{
+        assessment=$assessment
         readiness=(Get-Readiness $state $needs $errors $rows)
         kind='Desired configuration only'; profile=$pc.name; version=$pc.version
         selected=$selected; excluded=$pc.exclude; removalReview=$catalog.explicitUninstall
@@ -244,9 +255,18 @@ function Get-WorkspacePlans {
     $ErrorActionPreference = 'Stop'
     try {
         $batch = ConvertFrom-Json -InputObject $Json
+        $previous = $null
+        $old = $null
         $results = foreach ($r in $batch.requests) {
-            try { Resolve-Plan $Root '' $null $r }
-            catch { [ordered]@{errors=@($_.Exception.Message);warnings=@();unresolved=@()} }
+            try {
+                $result = Resolve-Plan $Root '' $null $r
+                if ($r.impactPrevious) {
+                    $result.impact = @(Get-Impact $previous $result $old $r.shared)
+                }
+            } catch { $result = [ordered]@{errors=@($_.Exception.Message);warnings=@();unresolved=@()} }
+            $previous = $result
+            $old = $r.shared
+            $result
         }
         [ordered]@{plans=@($results)}
     } catch { [ordered]@{errors=@('Invalid preview request')} }

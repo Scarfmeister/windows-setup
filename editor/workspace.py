@@ -6,6 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
+from .help import SETTINGS
 from .model import Document, HIDDEN, atomic, decode, difference, names, plan, target
 
 SHARED = ("applications", "windows", "network", "maintenance", "media")
@@ -112,9 +113,13 @@ def app_references(app_id, shared, profiles):
             if app_id in pc[key]:
                 refs.append(f"{name} / {key}")
     for name, cfg in [(DEFAULT, shared)] + [(k, p.get("settings", {})) for k, p in profiles.items()]:
-        windows = cfg.get("windows", {})
-        if windows.get("pdfReader") == app_id or windows.get("python", {}).get("installer") == app_id:
-            refs.append(f"{name} / Windows")
+        for path, meta in SETTINGS.items():
+            if meta.get("inventory"):
+                value = cfg
+                for part in path.split("."):
+                    value = value.get(part, {})
+                if value == app_id:
+                    refs.append(f"{name} / {path}")
     catalog = shared["applications"]
     for key, record in catalog["apps"].items():
         if app_id in record.get("requires", []):
@@ -122,44 +127,6 @@ def app_references(app_id, shared, profiles):
     if app_id in catalog["explicitUninstall"]:
         refs.append("Removal review")
     return refs
-
-
-def changed_leaves(old, new, prefix=""):
-    for key in sorted(old.keys() | new.keys()):
-        a, b = old.get(key), new.get(key)
-        path = prefix + key
-        if a == b:
-            continue
-        if isinstance(a, dict) and isinstance(b, dict) and key != "drives":
-            yield from changed_leaves(a, b, path + ".")
-        else:
-            yield path, a, b
-
-
-def impact(name, before, after, old, new):
-    """Compare resolved results and retain masked changes, even for equal overrides."""
-    if not before.get("settings") or not after.get("settings"):
-        return
-    for path, _, _ in changed_leaves({k: old[k] for k in SHARED[1:]}, {k: new[k] for k in SHARED[1:]}):
-        a, b = before["settings"], after["settings"]
-        for part in path.split("."):
-            a, b = a[part], b[part]
-        yield name, path, a, b, "Override" if path in after["overrides"] else DEFAULT
-    left = {r["id"]: r for r in before["applications"]}
-    right = {r["id"]: r for r in after["applications"]}
-    for ident in sorted(left.keys() | right.keys()):
-        a, b = left.get(ident, {}), right.get(ident, {})
-        for field, effective, default in (("install", "selected", "core"), ("startup", "login", "defaultLogin")):
-            if a.get(default) != b.get(default) or a.get(effective) != b.get(effective):
-                source = DEFAULT if b.get(field, "Inherit") == "Inherit" else "Override"
-                if field == "startup" and b and not b["selected"]:
-                    source += " / not selected"
-                yield name, f"{ident} / {field}", a.get(effective), b.get(effective), source
-        first = old["applications"]["apps"].get(ident, {})
-        second = new["applications"]["apps"].get(ident, {})
-        for key in sorted((first.keys() | second.keys()) - {"core", "login"}):
-            if first.get(key) != second.get(key):
-                yield name, f"{ident} / {key}", first.get(key), second.get(key), "Shared metadata"
 
 
 class Defaults(Document):
@@ -248,6 +215,7 @@ class SaveReview:
         self.baselines = {}
         self.diff = ""
         self.rows = []
+        self.assessments = {}
         self.errors = []
         self.keys = [k for k in ws.default.changed if mode in ("all", "default") or
                      (mode == "inventory" and k == "applications")]
@@ -300,7 +268,7 @@ class SaveReview:
             if self.keys:
                 requests.append(dict(pc=pc, names=list(pcs), shared=old))
             scoped = f"computers/{name}.json"
-            requests.append(dict(pc=pc, names=list(pcs), shared=shared,
+            requests.append(dict(pc=pc, names=list(pcs), shared=shared, impactPrevious=bool(self.keys),
                                  site=ws.private.get("site.json") if "site.json" in self.locals else None,
                                  computer=ws.private.get(scoped) if scoped in self.locals else None))
         results = iter(resolve(ws.root, requests))
@@ -311,7 +279,9 @@ class SaveReview:
             after = next(results)
             self.errors.extend(f"{name} / {error}" for error in after["errors"])
             if before:
-                self.rows.extend(impact(name, before, after, old, shared))
+                self.assessments[name] = after.get("assessment", {})
+                for row in after.get("impact", []):
+                    self.rows.append((name, row["path"], row["previous"], row["proposed"], row["source"]))
         if not pcs or any(k.startswith("computers/") and Path(k).stem not in pcs for k in self.locals):
             self.errors.append("Save the computer profile before saving its private fields.")
 

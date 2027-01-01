@@ -52,5 +52,53 @@
     "category": "Configuration only",
     "short": "Find missing inputs and see which questions remain for installation.",
     "tooltip": "Readiness checks the plan only. It does not inspect hardware, install Windows or confirm a successful deployment."
+  },
+  "features": {
+    "title": "Optional Windows Features",
+    "category": "Software",
+    "short": "Plan virtualization features and Windows Sandbox profiles.",
+    "tooltip": "Check hardware support separately. Sandbox files reference the repository templates."
+  },
+  "explorer": {
+    "title": "File Explorer",
+    "category": "Windows",
+    "short": "Choose the file context menu and the preferred PDF reader.",
+    "tooltip": "Choose an application ID that is selected for installation."
+  },
+  "privacy": {
+    "title": "Privacy and cleanup",
+    "category": "Windows",
+    "short": "Review cleanup candidates and protected components together before changing a list.",
+    "tooltip": "Keep protected dependencies out of both cleanup lists."
+  },
+  "power": {
+    "title": "Power management",
+    "category": "Windows",
+    "short": "Choose the preferred startup policy for this profile.",
+    "tooltip": "A change here affects the plan only. Review the current shutdown preference before saving."
+  },
+  "services": {
+    "title": "Background services",
+    "category": "Performance",
+    "short": "Set review policies for services and unknown startup entries.",
+    "tooltip": "Service policy is separate from application login choices. The disabled list is locked empty."
+  },
+  "storage": {
+    "title": "Storage and drives",
+    "category": "Connectivity",
+    "short": "Plan drive mappings and existing storage for each computer.",
+    "tooltip": "Select a computer to edit its volume. Private network destinations stay in local configuration."
+  },
+  "updates": {
+    "title": "Windows Update",
+    "category": "Maintenance",
+    "short": "Set active hours, driver policy and the delay for feature updates.",
+    "tooltip": "Use local hours. Restart approval and automatic Defender updates are fixed safeguards."
+  },
+  "backup": {
+    "title": "Backup and recovery",
+    "category": "Maintenance",
+    "short": "Choose the destination reference, backup intervals and files to include or exclude.",
+    "tooltip": "Set the actual destination in Private configuration. Review exclusions before relying on a backup."
   }
 }

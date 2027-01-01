@@ -5,7 +5,9 @@ from .model import ROOT, read
 
 RESOURCE = ROOT / "resources/help/en-US"
 FILES = ("applications", "interface", "pages", "windows", "networking", "storage", "maintenance", "media")
-PAGES = ("applications", "windows", "network", "maintenance", "media", "review", "git", "private", "readiness")
+CATALOG = read(ROOT / "planner/catalog.json")
+PAGES = CATALOG["pages"]
+SETTINGS = CATALOG["settings"]
 CONTROLS = ("Profile", "Save profile", "Save Default", "Save inventory", "Save private", "Save all",
             "Undo", "Redo", "Theme", "Set selected", "Reset startup", "Use default", "Promote",
             "Go to Default", "Compare", "Refresh", "Review commit", "Review outgoing", "Refresh preview",
@@ -72,24 +74,10 @@ def details(group, key):
     return "\n".join(dict.fromkeys(filter(None, pieces)))
 
 
-def setting_ids(schema):
-    def walk(prefix, obj):
-        for key, value in obj.items():
-            if key != "version":
-                if isinstance(value, dict):
-                    yield from walk(prefix + key + ".", value)
-                else:
-                    yield prefix + key
-    for section in ("windows", "network", "maintenance", "media", "site"):
-        yield from walk(section + ".", schema[section])
-    yield from ("machine." + key for key in ("hostShare", "sshServer", "rdpHost", "storage", "localLlm"))
-    yield from walk("volume.", schema["volume"])
-
-
 def coverage(folder=RESOURCE, root=ROOT):
     data, issues = load(folder)
     expected = {
-        "settings": [(group_for(path), path) for path in setting_ids(read(ROOT / "planner/schema.json"))],
+        "settings": [(group_for(path), path) for path in SETTINGS],
         "applications": [("applications", key) for key in read(root / "config/applications.json")["apps"]],
         "pages": [("pages", key) for key in PAGES],
         "controls": [("interface", key) for key in CONTROLS],
