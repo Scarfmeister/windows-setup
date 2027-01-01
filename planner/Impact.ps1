@@ -1,6 +1,9 @@
 # Only compare resolved public values. Neither raw request nor site data
 # is serialized into the change report.
 function Test-Different($Left, $Right) {
+    if ($null -eq $Left -or $Left -is [string] -or $Left -is [ValueType]) {
+        return ![object]::Equals($Left, $Right)
+    }
     (ConvertTo-Json -InputObject $Left -Depth 24 -Compress) -cne (ConvertTo-Json -InputObject $Right -Depth 24 -Compress)
 }
 

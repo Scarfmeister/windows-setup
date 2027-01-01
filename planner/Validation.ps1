@@ -50,11 +50,14 @@ function Test-Number($Value, $Min, $Max) {
 }
 
 function Assert-Shape($Value, $Rule, $Path, [bool]$Partial=$false) {
+    if ($Rule -is [string] -and $Rule -eq 'bool' -and $Value -is [bool]) { return }
     if ($Rule -is [pscustomobject]) {
         if ($Value -isnot [pscustomobject]) { throw "$Path requires an object" }
+        $known = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($field in $Rule.psobject.Properties) { $null = $known.Add($field.Name) }
         foreach ($prop in $Value.psobject.Properties) {
             $key = $prop.Name
-            if ($key -cnotin @($Rule.psobject.Properties.Name) -or ($Partial -and $key -eq 'version')) {
+            if (!$known.Contains($key) -or ($Partial -and $key -eq 'version')) {
                 throw "$Path.$key unknown property"
             }
             Assert-Shape $prop.Value $Rule.$key "$Path.$key" $Partial

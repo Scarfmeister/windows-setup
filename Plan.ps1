@@ -6,6 +6,7 @@ param(
     [ValidateSet('Text','Json')][string]$Format='Text',
     [string]$Root,
     [Parameter(ParameterSetName='Plan')][switch]$FromStdin,
+    [Parameter(ParameterSetName='Plan')][switch]$Session,
     [Parameter(ParameterSetName='Plan')][switch]$Workspace
 )
 $ErrorActionPreference = 'Stop'
@@ -13,6 +14,15 @@ if (!$Root) { $Root = $PSScriptRoot }
 $Root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Root)
 if ([Console]::IsOutputRedirected) { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) }
 Import-Module "$PSScriptRoot/planner/Planner.psm1" -Force
+if ($Workspace -and $Session) {
+    # One line per request and response. EOF ends this editor-owned process.
+    while ($null -ne ($line = [Console]::In.ReadLine())) {
+        $result = Get-WorkspacePlans -Root $Root -Json $line
+        [Console]::Out.WriteLine((ConvertTo-Json -InputObject $result -Depth 40 -Compress))
+        $result = $line = $null
+    }
+    exit 0
+}
 if ($Workspace) {
     Get-WorkspacePlans -Root $Root -Json ([Console]::In.ReadToEnd()) | ConvertTo-Json -Depth 40 -Compress
     exit 0

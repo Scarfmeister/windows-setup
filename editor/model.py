@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from threading import Timer
 from copy import deepcopy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,12 +45,66 @@ def inputs(root: Path) -> tuple:
                  for p in files)
 
 
-def plan(root: Path, profile: dict | str | bytes, compare: str = "", *, workspace=False) -> dict:
+def planner_command(root):
     shell = shutil.which("pwsh") or shutil.which("powershell")
     if not shell:
         raise ValueError("Install PowerShell or make Windows PowerShell available on PATH.")
-    command = [shell, "-NoLogo", "-NoProfile", "-NonInteractive", "-File",
-               str(ROOT / "Plan.ps1"), "-Root", str(root), "-Format", "Json"]
+    return [shell, "-NoLogo", "-NoProfile", "-NonInteractive", "-File",
+            str(ROOT / "Plan.ps1"), "-Root", str(root), "-Format", "Json"]
+
+
+def planner_stamp():
+    files = [ROOT / "Plan.ps1", *(ROOT / "planner").glob("*.*"), *(ROOT / "resources/help/en-US").glob("*.json")]
+    return tuple((p, p.stat().st_mtime_ns, p.stat().st_size) for p in sorted(files))
+
+
+class PreviewSession:
+    """One serialized preview worker per window. No profile or site result cache."""
+
+    def __init__(self, root):
+        self.root = root
+        self.stamp = planner_stamp()
+        self.process = None
+
+    def close(self):
+        child, self.process = self.process, None
+        if child:
+            child.stdin.close()
+            try:
+                child.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+            child.stdout.close()
+
+    def resolve(self, requests):
+        if planner_stamp() != self.stamp:
+            self.close()
+            raise ValueError("Planner resources changed. Restart the editor before continuing.")
+        if self.process is None:
+            self.process = subprocess.Popen(planner_command(self.root) + ["-Workspace", "-Session"],
+                                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                            creationflags=HIDDEN)
+        child = self.process
+        timeout = Timer(35, child.kill)
+        timeout.start()
+        try:
+            payload = json.dumps({"requests": requests}, allow_nan=False).encode("ascii") + b"\n"
+            child.stdin.write(payload)
+            child.stdin.flush()
+            result = decode(child.stdout.readline())
+            if len(result.get("plans", [])) == len(requests):
+                return result["plans"]
+        except (OSError, ValueError):
+            pass
+        finally:
+            timeout.cancel()
+        self.close()
+        raise ValueError("Preview failed or timed out. Check the PowerShell host and retry.")
+
+
+def plan(root: Path, profile: dict | str | bytes, compare: str = "", *, workspace=False) -> dict:
+    command = planner_command(root)
     data = b""
     if workspace:
         command.append("-Workspace")

@@ -8,6 +8,17 @@ try {
     Assert-Catalog $book $schema "$PSScriptRoot/../resources/help/en-US"
 } catch { $catalogError = "Settings catalog: $($_.Exception.Message)" }
 
+function Copy-Branches($Source, $Overrides) {
+    $copy = $Source.psobject.Copy()
+    foreach ($field in $Overrides.psobject.Properties) {
+        $key = $field.Name
+        if ($field.Value -is [pscustomobject] -and $key -ne 'drives') {
+            $copy.$key = Copy-Branches $Source.$key $field.Value
+        }
+    }
+    $copy
+}
+
 function Merge-Settings($Target, $Source, $Prefix) {
     foreach ($field in $Source.psobject.Properties) {
         $k = $field.Name
@@ -61,13 +72,14 @@ function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
         $settings | Add-Member NoteProperty $key $value
         $types | Add-Member NoteProperty $key $schema.$key
     }
-    $defaults = ConvertTo-Json $settings -Depth 30 -Compress
+    $common = $settings
     $paths = @()
     if ($Request.template) { $pc | Add-Member NoteProperty version 1 }
     elseif ($pc.version -eq 2) {
         Assert-Shape $pc.settings $types settings $true
         # Preserve the original shared document for masked impact comparisons.
-        $settings = Read-Data $defaults
+        # Clone only the object branches that may receive overrides.
+        $settings = Copy-Branches $common $pc.settings
         $paths = @(Merge-Settings $settings $pc.settings '')
         # Validate the envelope separately from sparse settings.
         $base = $pc.psobject.Copy()
@@ -143,7 +155,6 @@ function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
     foreach ($item in $maint.backup.include) {
         if ($item -in $maint.backup.exclude) { $errors += "maintenance.backup includes and excludes $item" }
     }
-    $common = Read-Data $defaults
     foreach ($item in $common.windows.protect) {
         if ($item -notin $windows.protect -or $item -in ($windows.disable + $windows.removeAfterReview)) { $errors += "windows.protect preserve $item" }
     }

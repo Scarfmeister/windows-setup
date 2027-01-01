@@ -29,10 +29,15 @@ Describe 'Declarative settings catalog' {
             Test-Invalid { $item.section = '$(example)' } 'unsafe'
             Test-Invalid { $copy.settings | Add-Member NoteProperty 'windows.typo' $item } 'schema path'
             Test-Invalid { $copy.settings.psobject.Properties.Remove('windows.longPaths') } 'missing catalog'
-            { Read-Data '{"a":1,"A":2}' } | Should Throw
-            { Assert-Rule 'fixture' '2..1' } | Should Throw
-            { Assert-Rule 'fixture' 'x|x' } | Should Throw
-            { Assert-Rule 'fixture' 'invalid' } | Should Throw
+            function Test-Reason($Action, $Expected) {
+                $reason = ''
+                try { $null = & $Action } catch { $reason = $_.Exception.Message }
+                $reason | Should Match $Expected
+            }
+            Test-Reason { Read-Data '{"a":1,"A":2}' } 'Duplicate key'
+            Test-Reason { Assert-Rule 'fixture' '2..1' } 'range'
+            Test-Reason { Assert-Rule 'fixture' 'x|x' } 'enumeration'
+            Test-Reason { Assert-Rule 'fixture' 'invalid' } 'data type'
         }
     }
     It 'uses only supplied synthetic targets and keeps implementation status separate' {

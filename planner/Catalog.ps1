@@ -99,7 +99,8 @@ function Assert-Catalog($Book, $Types, $HelpRoot) {
         verification='?missing|planned|implemented'
     }
     $entries = $Book.settings
-    $ids = @($entries.psobject.Properties.Name)
+    $ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($p in $entries.psobject.Properties) { $null = $ids.Add($p.Name) }
     $pageIds = @($Book.pages.psobject.Properties.Name)
     foreach ($p in $entries.psobject.Properties) {
         $id = $p.Name
@@ -107,7 +108,10 @@ function Assert-Catalog($Book, $Types, $HelpRoot) {
         $rule = $rules[$id]
         if (!$rule -or $id -cnotmatch '^[a-zA-Z]\w*(\.[a-zA-Z]\w*)+$') { throw "$id unknown schema path" }
         Assert-Rule $id $rule
-        Assert-Shape $s $shape $id
+        Assert-Shape $s $shape $id $true
+        foreach ($key in 'page','section','order') {
+            if (!$s.psobject.Properties[$key]) { throw "$id.$key required" }
+        }
         $prefix = $id.Split('.')[0]
         $group = $prefix
         if ($prefix -in 'machine','network','site') { $group = 'networking' }
@@ -129,7 +133,7 @@ function Assert-Catalog($Book, $Types, $HelpRoot) {
         }
         foreach ($dep in @($s.requires) + @($s.conflicts) + @($s.appliesWhen)) {
             if ($null -eq $dep) { continue }
-            if ($dep -cnotin $ids -or $dep -eq $id -or $rules[$dep] -ne 'bool' -or $dep.StartsWith('site.') -or
+            if (!$ids.Contains($dep) -or $dep -eq $id -or $rules[$dep] -ne 'bool' -or $dep.StartsWith('site.') -or
                 ($storage -eq 'shared' -and $dep.StartsWith('machine.'))) { throw "$id invalid dependency $dep" }
             if (($dep -in $s.conflicts -or $id -in $entries.$dep.conflicts) -and
                 ($dep -in $s.requires -or $dep -eq $s.appliesWhen)) { throw "$id conflicting dependency $dep" }
@@ -138,7 +142,7 @@ function Assert-Catalog($Book, $Types, $HelpRoot) {
             throw "$id requires Boolean public dependency endpoints"
         }
     }
-    foreach ($key in $rules.Keys) { if ($key -cnotin $ids) { throw "$key missing catalog entry" } }
+    foreach ($key in $rules.Keys) { if (!$ids.Contains($key)) { throw "$key missing catalog entry" } }
     foreach ($key in $pages.Keys) { if (!$pages[$key]) { throw "$key empty page" } }
     foreach ($key in $help.Keys) { throw "$key orphan documentation" }
     $visited = @{}
