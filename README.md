@@ -34,7 +34,13 @@ python -m venv build\venv
 
 Double-click **Editor.cmd** on later runs. Use **Profile** to create, copy, import or rename. Use **Review** to compare. Save, commit and push separately. Git is optional. See the [editor guide](docs/profile-editor.md), [schema reference](docs/schema.md), [example override](examples/ReviewPC.json) and [development and testing notes](docs/development.md).
 
-### Milestone 1B
+### Find a setting
+
+Use **Ctrl+K** anywhere to search pages, setting IDs, help and applications. Press Enter to jump to a result. **Alt+Left** returns to the previous page. The resizable **Details** panel explains sources, dependencies and planning limits. See **Review changes → Planning notes** for the current draft. Compatibility is unknown until verified. There is no Windows inventory or deployment in the editor.
+
+The [settings catalog](docs/settings-catalog.md) covers 89 settings across 17 editor pages. The [schema](planner/schema.json) still defines the allowed values. Existing configuration files and computer profiles need no migration.
+
+### Shared defaults and profiles
 
 Choose **Default** at the top of the profile selector to edit shared preferences and manage the inventory. Switch to a computer to set explicit choices. Click a checkbox or press Space. A partial check uses Default. The table shows the resulting value. Switching keeps drafts open.
 

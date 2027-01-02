@@ -2,6 +2,14 @@
 
 The editor changes configuration files and performs explicit Git operations. No Windows changes or deployment run here. Follow [setup](../README.md) and launch Editor.cmd. Use Ctrl+O to select a trusted setup folder with config, profiles and sandbox. A plain folder works offline.
 
+## Navigation and details
+
+Expand a sidebar section by clicking the heading or using its disclosure arrow. **Ctrl+K** searches pages, paths, titles, sections, application names and categories, descriptions and tooltip text locally. Use the arrow keys and Enter to open a match. Escape dismisses the results. Selecting a field clears filters that would hide it. A computer-only result from Default returns to the most recent computer. Private searches use labels only. Search for a volume field to open the structured storage dialog.
+
+**Alt+Left** and **Alt+Right** move through page history. **Alt+1** through **Alt+9** open Applications, General, Networking, Auditing and reporting, Setup media, Review changes, Git, Private configuration and Installation readiness respectively. **Ctrl+F** filters the active settings or application table.
+
+Select a setting to see **Details**. Drag the divider to resize the panel or uncheck Details to hide it. The table moves secondary information into the panel at narrow widths. Expand rows to read long values and descriptions. The last page, sidebar groups and panel layout are local preferences. See the [catalog reference](settings-catalog.md) for the meaning of support and implementation labels.
+
 ## Default and computers
 
 Default is first in the selector. It is a shared template backed by the five config files. It has no parent, deployment identity, private fields or machine roles. A computer retains its own name, storage layout, local model role and host settings. Switching keeps all drafts in memory. A warning protects drafts when closing or replacing the workspace.
@@ -14,7 +22,7 @@ Default is first in the selector. It is a shared template backed by the five con
 
 Click a checkbox or press Space. The Choice, Effective, Default and Source columns distinguish a matching explicit override from a shared choice. Fixed policies cannot be toggled. Machine-only fields have no shared parent. Double-click other values or press Enter. Edit lists one entry per line, update hours with two number controls, and mappings and volumes with labeled forms.
 
-Use **Overrides only** to find all explicit settings. **Different from Default** compares effective values. Select multiple Boolean settings for bulk changes. **Use default** resets selected choices. **Reset section** and **Reset all** require confirmation and preserve machine fields. **Go to Default** keeps the current draft. **Promote** copies selected effective choices into Default and leaves the original overrides explicit. For apps, choose Install or Startup in the bulk selector before promotion.
+Use **Overrides only** to find all explicit settings. **Different from Default** compares effective values. Select multiple Boolean settings for bulk changes. **Use default** resets selected choices. **Reset section** resets shared choices on the current page, including filtered rows. **Reset section** and **Reset all** require confirmation and preserve machine fields. **Go to Default** keeps the current draft. **Promote** copies selected effective choices into Default and leaves the original overrides explicit. For apps, choose Install or Startup in the bulk selector before promotion.
 
 Ctrl+N creates a computer. Ctrl+D duplicates. Ctrl+Shift+S saves a copy under a new name. Copies clear storage, share overrides and inbound roles. F2 prepares a rename. Resolve share ownership and private computer files separately before renaming. F5 reopens the active draft. Ctrl+I imports a uniquely named profile. Ctrl+E exports the public plan. Ctrl+Z and Ctrl+Y apply to the active computer or Default history. Private edits have separate local forms.
 
@@ -30,7 +38,7 @@ Use Ctrl+F to search the current table. Alt+1 through Alt+9 navigate the sidebar
 
 ## Review and save
 
-Use Review to inspect public diffs, validation, explicit choices and resolved settings. Compare includes Default and other computer drafts. Use **Impact** to preview shared changes against saved computer files. The table includes old and proposed effective values, overrides and shared metadata. Effective changes only hides masked or metadata-only rows. Save all evaluates the proposed computer drafts together with the new shared values.
+Use **Planning notes** in Review and the shared impact dialog to see changed settings, masked overrides, scope, compatibility, risk, recovery limits and missing providers. No Windows action has run. Use Review to inspect public diffs, validation, explicit choices and resolved settings. Compare includes Default and other computer drafts. Use **Impact** to preview shared changes against saved computer files. The table includes old and proposed effective values, overrides and shared metadata. Effective changes only hides masked or metadata-only rows. Save all evaluates the proposed computer drafts together with the new shared values.
 
 Ctrl+S saves the current public scope. **Save Default** includes shared settings and inventory. **Save inventory** isolates the catalog. **Save profile** writes one computer. **Save private** writes pending site and computer inputs. **Save all** includes all drafts. Use it for dependent changes. Individual saves validate against the other saved files. Operations check for external changes and block invalid combinations. Files use two-space UTF-8 JSON and preserve existing CRLF endings. Shared-only saves leave computer files untouched.
 

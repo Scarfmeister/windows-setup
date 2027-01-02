@@ -19,6 +19,10 @@ Default is the editor view of the existing shared files. Never create profiles/D
 - Never commit real site settings, tokens, keys, logs, installers or Windows images. Verify package provenance. Never run elevated tasks from writable user folders, removable media or an unverified download.
 - Use a disposable Windows VM for changes. Mock system calls in unit tests. Never test against live disks or other PCs by default.
 
+## Catalog changes
+
+Read docs/settings-catalog.md. Keep stable IDs in planner/catalog.json, types in planner/schema.json, values in configuration and descriptions in resources/help/en-US. Use synthetic targets and leave unverified compatibility unknown. Preserve the PowerShell boundary for validation, impact, resolution and readiness. Use page IDs for navigation.
+
 ## Validation
 
 Run `python tests/check.py` and the relevant Pester and Qt suites in docs/development.md. Add tests for each change. Use temporary checkouts and local remotes for all Git write tests. Report what was tested, what needs Windows and what remains unimplemented. Mark milestones complete only after their acceptance tests pass.

@@ -25,6 +25,8 @@ A synthetic computer file can contain the following.
 
 An alternative credential field is **"backupCredential": "ref:backup"**. The suffix is a non-secret lookup label of 1–64 letters, digits, dots, underscores or hyphens starting with a letter or digit. No credential is retrieved. Never enter a password, recovery key, access token or private key in any field. The private JSON is plaintext. Git exclusion provides no encryption. Restrict access to the checkout and maintain protected backups.
 
+The global search index includes private field IDs and public help only. The catalog labels site fields private. Assessment and impact reports never contain local values. The last page, collapsed sidebar categories, details visibility and splitter sizes are UI preferences in local/preferences.json. Search strings are not saved.
+
 The editor verifies that private destinations in a checkout are ignored and untracked. A plain data copy supports offline saves. Keep /local/ excluded if you later initialize a repository there. Never force-add it. The editor rejects linked configuration paths and restricts publication to approved files. It checks public content for recognizable credential patterns and direct copies of local values. Free text can still contain sensitive information that a scanner cannot recognize. Review every public patch. Private values are visible when editing them. Use synthetic copies for screenshots and demonstrations.
 
 ## Reading the checklist

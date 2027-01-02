@@ -36,9 +36,9 @@ For a new application, add one record using its stable key. Retire that record w
 
 Use plain strings for title, category, short, extended, tooltip, restart and administrator. Use string arrays for benefits, limitations, dependencies, related and links. Links are optional HTTPS references. They display as text. No code or web content is loaded. Omit unsupported claims and unknown details. Do not include real account names, addresses, tokens or site examples.
 
-Use short for settings, applications and page introductions. Use tooltip for interface actions. A record may omit other fields. Missing resources fall back to configuration paths, inventory descriptions or button labels. Duplicate JSON keys invalidate the file. Invalid records are skipped.
+Use short for settings, applications and page introductions. Use tooltip for interface actions. [Catalog](settings-catalog.md) settings and pages require title and short. Use the exact path or page ID, independent of its display title. Include a distinct tooltip for every shipped entry. Duplicate keys invalidate a file. Planner validation rejects missing and orphaned page or setting references. Optional application and interface text can fall back to inventory descriptions or button labels.
 
-Run **python -m editor.help** from the checkout. The command prints JSON and exits nonzero for gaps or invalid documents. It compares the schema, inventory, pages and registered common controls with the resource IDs. It checks for missing, malformed, duplicate and orphan entries. The minimum length for the required text is 12 characters. This measures presence and structure. Editorial accuracy, usefulness and coverage of individual dialog widgets still need human review.
+Run **python -m editor.help** from the checkout. The command prints JSON and exits nonzero for gaps or invalid documents. It compares the catalog, inventory, pages and registered common controls with the resource IDs. It checks for missing, malformed, duplicate and orphan entries. The minimum length for the required text is 12 characters. This measures presence and structure. Editorial accuracy, usefulness and coverage of individual dialog widgets still need human review.
 
 ## Check the text in context
 

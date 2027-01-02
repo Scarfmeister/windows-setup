@@ -25,12 +25,14 @@ Follow the [profile editor plan](docs/profile-editor.md). Start after milestone 
 
 Milestones 1D through 1L define and validate plans. Keep Windows unchanged. Use fixtures for machine state. Only 1F adds optional read-only collection before milestone 2. In each milestone, update schema documentation, help, examples and tests together.
 
-- [ ] Define a versioned settings catalog keyed by stable paths. Cover the current planner settings, machine roles, storage and private fields. Reference existing schema rules for type, allowed values and fixed policies. Keep shared values in config and sparse overrides in profiles. Keep application records in the single inventory.
-- [ ] Define metadata for page, section, order, help ID, scope, inheritance, dependencies, edition and build support, risk, elevation, restart, reversibility, audit behavior and implementation status. Distinguish unknown, unsupported and unimplemented. Use declarative data only. Reject duplicate IDs, invalid references, cycles and conflicting rules.
-- [ ] Use the same catalog in the PowerShell planner and Qt editor. Keep the planner authoritative for resolution, validation, impact and readiness. Preserve existing CLI output contracts, private data redaction and version 1 and 2 behavior. Never create a Default profile file.
-- [ ] Replace positional page routing with stable IDs. Group existing pages in collapsible navigation. Add global search by title, path, category, description and application name. Open the matching field without losing drafts. Show Default, explicit choice, effective value and source. Keep machine-only and fixed controls distinct.
-- [ ] Make Review explain support, dependencies, risk, scope, restart, elevation and recovery limits. Use fixture targets for edition and build checks. Do not assume the editor host is the deployment target.
-- [ ] Prove parity for all three profiles and Default before and after the change. Test a catalog-driven fixture setting without per-setting UI code, invalid catalogs, search navigation, overrides, reset, promotion, save/reopen, redaction, keyboard access and both themes. Document how to add a setting.
+- [x] Define a versioned settings catalog keyed by stable paths. Cover the current planner settings, machine roles, storage and private fields. Reference existing schema rules for type, allowed values and fixed policies. Keep shared values in config and sparse overrides in profiles. Keep application records in the single inventory.
+- [x] Define metadata for page, section, order, help ID, scope, inheritance, dependencies, edition and build support, risk, elevation, restart, reversibility, audit behavior and implementation status. Distinguish unknown, unsupported and unimplemented. Use declarative data only. Reject duplicate IDs, invalid references, cycles and conflicting rules.
+- [x] Use the same catalog in the PowerShell planner and Qt editor. Keep the planner authoritative for resolution, validation, impact and readiness. Preserve existing CLI output contracts, private data redaction and version 1 and 2 behavior. Never create a Default profile file.
+- [x] Replace positional page routing with stable IDs. Group existing pages in collapsible navigation. Add global search by title, path, category, description and application name. Open the matching field without losing drafts. Show Default, explicit choice, effective value and source. Keep machine-only and fixed controls distinct.
+- [x] Make Review explain support, dependencies, risk, scope, restart, elevation and recovery limits. Use fixture targets for edition and build checks. Do not assume the editor host is the deployment target.
+- [x] Prove parity for all three profiles and Default before and after the change. Test a catalog-driven fixture setting without per-setting UI code, invalid catalogs, search navigation, overrides, reset, promotion, save/reopen, redaction, keyboard access and both themes. Document how to add a setting.
+
+[Catalog reference](docs/settings-catalog.md) and [acceptance results](docs/milestone-1d-validation.md).
 
 ## 1E. Built-in apps, privacy and OneDrive
 

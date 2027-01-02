@@ -15,20 +15,26 @@ The editor uses PySide6 Essentials and Python. Qt supplies sortable multi-select
 
 editor/model.py sends ASCII-escaped JSON drafts over stdin to the bundled Plan.ps1. It prefers pwsh and falls back to powershell. The selected setup folder contributes data only. No Python resolution engine exists. editor/window.py coordinates worker threads and review. editor/views.py supplies reusable controls. editor/repository.py invokes the installed Git client using argument lists. editor/gitview.py keeps publication independent of saving.
 
+See the [settings catalog reference](settings-catalog.md) for the schema join, synthetic targets and a worked example. The editor owns a serialized PowerShell preview session over anonymous stdin/stdout pipes. Each line is one JSON batch. Closing stdin ends the process. Only the loaded code and catalog are reused. Every preview resolves fresh values. Restart after editing installed planner or resource files. Saves and publication validation use separate planner invocations. No service, listener or external search is required.
+
 ## Tests
 
-Use Pester 3.4.0 for the commands below. Run the last command in a PowerShell 7 session with Pester available.
+Use Pester 3.4.0 for the commands below. Run the unqualified Invoke-Pester command in a PowerShell 7 session with Pester available.
 
 ~~~powershell
 python tests/check.py
-powershell.exe -NoProfile -Command "Invoke-Pester ./tests/Planner.Tests.ps1 -EnableExit"
+powershell.exe -NoProfile -Command "Invoke-Pester ./tests -EnableExit"
 .\build\venv\Scripts\python.exe -m unittest discover -s tests -v
-Invoke-Pester ./tests/Planner.Tests.ps1 -EnableExit
+Invoke-Pester ./tests -EnableExit
+python -m editor.help
+.\build\venv\Scripts\python.exe tests/catalog_scale.py
 ~~~
 
 Pester copies configuration to TestDrive. It checks repeated plans, snapshots file contents, guards against mutation commands, checks migration and validates error and JSON contracts. Qt tests use the offscreen platform. Set $env:EDITOR_SCREENSHOTS='1' before running to save captures under build/screens. Git tests require local Git subprocess transport. They use disposable repositories, local paths and fixture identities. Authentication errors are simulated. No test requires a GitHub account or a live Windows deployment.
 
-For manual acceptance, open a disposable copy of config, profiles and sandbox. Exercise both themes and several display scales. Check Alt+1 through Alt+7, Ctrl+F, multi-select, Ctrl+Z, Ctrl+Y, Ctrl+S and F5. Check Review before saving. Compare the source and common files afterward. Use a disposable clone with a local bare remote for Git write testing.
+For manual acceptance, open a disposable copy of config, profiles and sandbox. Exercise both themes and several display scales. Check Ctrl+K, Alt+Left, Alt+Right, Alt+1 through Alt+9, Ctrl+F, multi-select, Ctrl+Z, Ctrl+Y, Ctrl+S and F5. Check Review before saving. Compare the source and common files afterward. Use a disposable clone with a local bare remote for Git write testing.
+
+The scale test adds 500 hypothetical Booleans to a temporary checkout and launches the real editor offscreen. It reports startup, page round trip, global and page search, repeated edit, switch and cold planner timings. It measures peak editor working set on Windows, excluding the child PowerShell process. Treat timings as local observations. Run without parallel suites for a clearer comparison.
 
 ## Troubleshooting
 
@@ -41,9 +47,9 @@ For manual acceptance, open a disposable copy of config, profiles and sandbox. E
 
 ## Shared editor validation
 
-Run python -m editor.help for coverage. Use the virtual environment Python to run tests/capture_editor.py for a native Windows session with temporary synthetic computers. Images go to build/milestone-1b. No production private inputs are used.
+Run python -m editor.help for coverage. Use the virtual environment Python to run tests/capture_editor.py for a native Windows session with temporary synthetic computers. Images go to build/milestone-1d. No production private inputs are used.
 
-The editor passes structured batches through Plan.ps1 -Workspace. Each request uses the same Resolve-Plan routine as the CLI. Only the template skips machine roles. The Python workspace stores separate drafts, builds review diffs and compares planner results. Private inputs stay in memory until a local save. Public Git selection validation uses committed content plus the selected files. No unselected working change can satisfy a required reference.
+The editor passes structured batches through Plan.ps1 -Workspace. Each request uses the same Resolve-Plan routine as the CLI. Only the template skips machine roles. The Python workspace stores separate drafts, builds file diffs and presents PowerShell impact reports. Private inputs stay in memory until a local save. Public Git selection validation uses committed content plus the selected files. No unselected working change can satisfy a required reference.
 
 The transaction verifies file baselines, writes temporary files and replaces each destination atomically. A reported write failure triggers reverse-order restoration if destinations are still unchanged. This is process-level rollback. Sudden power loss or competing writers can require manual recovery. Check the working tree before retrying and keep separate protected backups of private inputs.
 

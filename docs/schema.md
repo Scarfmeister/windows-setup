@@ -2,7 +2,9 @@
 
 Use UTF-8 JSON objects. Keep keys and inventory references in their exact spelling. Duplicate keys, including case variants, are invalid. Arrays of names must contain unique nonempty strings. Unknown keys, fractional numbers, comments, trailing commas and nesting beyond 24 levels are invalid. Values are data only.
 
-[The rule table](../planner/schema.json) is the executable schema for the PowerShell validator and the source of editor controls. Objects list their required fields. A leading question mark makes a field optional. A vertical bar separates enum values. An equals sign fixes a string. Two dots denote an inclusive integer range. The true and false rules fix a Boolean. The bool rule accepts either value. Empty requires an empty array.
+[The rule table](../planner/schema.json) is the declarative type schema for the PowerShell validator and the source of editor controls. Objects list their required fields. A leading question mark makes a field optional. A vertical bar separates enum values. An equals sign fixes a string. Two dots denote an inclusive integer range. The true and false rules fix a Boolean. The bool rule accepts either value. Empty requires an empty array.
+
+The [catalog reference](settings-catalog.md) describes the version 1 catalog. It references each setting by its stable path and supplies navigation, dependencies, scope and compatibility metadata. It has its own version independent of the data files. The catalog adds no default values and requires no migration.
 
 ## Files
 
@@ -47,4 +49,4 @@ Start from core. Include add and subtract exclude. An ID in both lists is invali
 
 ## Output
 
-The JSON plan contains profile, version, machine, settings, overrides, applications, selected, excluded, removalReview, overlaps, futureAdministrator, possibleRestart, errors, warnings unresolved and readiness. Readiness contains status, remaining and sanitized requirement items. Each application includes its stored choices and effective selected and login Booleans. Comparison adds compare and differences with path, from and to. List mode returns profiles and diagnostics. Schema errors can return diagnostics alone. Reboot and administrator information describes future requirements only. Static validation cannot establish host readiness, package provenance or access.
+The JSON plan contains profile, version, machine, settings, overrides, applications, selected, excluded, removalReview, overlaps, futureAdministrator, possibleRestart, errors, warnings, unresolved, readiness and assessment. Assessment adds a source and compatibility status per catalog ID. It never contains site values. Readiness contains status, remaining and sanitized requirement items. Each application includes its stored choices and effective selected and login Booleans. Comparison adds compare and differences with path, from and to. List mode returns profiles and diagnostics. Schema errors can return diagnostics alone. Reboot and administrator information describes future requirements only. Static validation cannot establish host readiness, package provenance or access.
