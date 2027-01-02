@@ -2,6 +2,37 @@
 
 Read README.md, ROADMAP.md and the affected JSON before editing. Use short technical sentences. Update documentation, examples and tests in the same change.
 
+## Issue claiming
+
+Before implementing an assigned issue:
+
+1. Read the issue and its native and textual prerequisites. Check status labels, claim comments and open pull requests referencing the issue.
+2. Stop if another session has claimed it. Never silently take over a claim.
+3. Add `status: in progress`. Post a short claim comment with the branch, unique agent session identifier and UTC start time. Use the session ID or generate a UUID for the session.
+4. Recheck labels, comments and open pull requests. If claims overlap, the earliest valid GitHub claim comment wins. Break timestamp ties by comment ID. The losing session stops and withdraws its claim without removing the winner's label.
+
+Use a dedicated branch and worktree per issue. Stay within the assigned scope. Report newly discovered dependencies or conflicting work in the issue.
+
+When complete, push the branch and open a pull request referencing the issue. Replace `status: in progress` with `status: review`. Comment with a short summary and verification results.
+
+If blocked, replace `status: in progress` with `status: blocked`. Comment with the blocker and what is needed to resume.
+
+When an issue closes, remove its workflow status labels. Preserve unrelated labels.
+
+### Releasing an abandoned claim
+
+Claims never expire automatically. A maintainer can release one manually after checking the branch, worktree, recent comments and open pull requests and confirming the session is no longer active. Comment with the reason and remove the workflow status label. Preserve existing work. A new session must claim the issue normally.
+
+## Model Selection and Usage Optimization
+
+- Give every new implementation, testing, documentation or bug issue one recommended model label. Parent tracking issues need none.
+- Default to GPT-6.2 Sol Medium for general development. Select the least expensive model reasonably capable of the task using the label descriptions.
+- Consider complexity, architectural impact, safety, uncertainty and testing requirements independently of issue size.
+- Recommendations are overridable by the user. Increase reasoning effort or capability for repeated failures, unexpected complexity or significant safety concerns.
+- Recommend splitting oversized issues when practical. Reevaluate the recommendation when scope changes substantially.
+- Do not switch models automatically or start additional agents. Maintain all testing, security and acceptance requirements.
+- Update this guidance as available models and usage costs change.
+
 ## Planner and editor
 
 Keep Plan.ps1 read-only and compatible with Windows PowerShell 5.1 and PowerShell 7. Use native PowerShell modules and Pester tests. Keep Python optional for deployment. Never evaluate configuration as code. Reuse the planner for Qt previews and validation. Update planner/schema.json and docs/schema.md together. Preserve version 1 profiles until edited.
