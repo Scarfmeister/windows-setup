@@ -1,7 +1,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget, QLabel, QLineEdit, QListWidget, QListWidgetItem, QSplitter
 
-from .views import layout, combo, button, viewer, confirm
+from .views import show_example, layout, combo, button, viewer, confirm
 from .repository import Repository
 from .publication import public_path, guard_public
 
@@ -18,7 +18,9 @@ class GitView(QWidget):
         bar = layout(True)
         self.remote = combo([])
         self.branch = QLineEdit()
-        self.branch.setPlaceholderText("Destination branch")
+        self.branch.setAccessibleName("Destination branch")
+        show_example(self.branch, "git.branch")
+        self.branch.setPlaceholderText("Branch · " + self.branch.placeholderText())
         self.refresh_button = button("Refresh", self.refresh)
         self.push_button = button("Review outgoing…", self.outgoing)
         for w in (self.refresh_button, self.remote, self.branch, self.push_button):
@@ -36,7 +38,9 @@ class GitView(QWidget):
         box.addWidget(split, 1)
         bar = layout(True)
         self.message = QLineEdit()
-        self.message.setPlaceholderText("Commit message for checked, saved files")
+        self.message.setAccessibleName("Commit message")
+        show_example(self.message, "git.message")
+        self.message.setPlaceholderText("Commit message · " + self.message.placeholderText())
         self.commit_button = button("Review commit…", self.commit)
         bar.addWidget(self.message)
         bar.addWidget(self.commit_button)

@@ -47,3 +47,11 @@ The application table uses the inventory description first. Keep it aligned with
 For example, describe KDE Connect as a way to transfer files between a paired phone and a PC. Use the tooltip to explain when to start it at sign-in. For a setting, explain the effect in the summary and put an example, constraint or decision in the tooltip. Private fields must never show stored credentials in help.
 
 Run `python -m unittest discover -s tests -p test_help_text.py` to check the bundled summaries and rendered details without Qt.
+
+## Field examples
+
+Edit [examples.json](../resources/help/en-US/examples.json) to change the examples in the editor. Use the stable setting path, an app field such as `app.package`, or a dialog field such as `profile.name`. Use `\n` between list entries and escape each Windows backslash as `\\`. Use only synthetic paths, accounts and credential references. Never include a real secret.
+
+Empty text fields show example text. Hover over a filled field to see its example. The setting dialog and details panel also show examples for numeric values and lists. Only the user's input becomes a setting. Close and reopen the editor after changing examples.
+
+Run `python -m unittest discover -s tests -p test_examples.py` with the editor dependencies installed.

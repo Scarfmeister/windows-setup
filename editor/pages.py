@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPlainTextEdit, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
 )
-from .views import Grid, SCHEMA, button, combo, display, layout, viewer
+from .views import show_example, Grid, SCHEMA, button, combo, display, layout, viewer
 from .help import hint, details
 from .workspace import DEFAULT
 
@@ -54,6 +54,10 @@ class InventoryDialog(QDialog):
                     w.setReadOnly(self.editing)
                 if copy and key in ("package", "displayName"):
                     w.clear()
+            if key == "category":
+                show_example(w.lineEdit(), "app.category")
+            elif isinstance(w, (QLineEdit, QPlainTextEdit)) and not w.isReadOnly():
+                show_example(w, "app." + key)
             self.inputs[key] = w
             w.setAccessibleName(label)
             form.addRow(label, w)
@@ -121,22 +125,22 @@ class LocalPage(QWidget):
             mode = combo(["Not supplied", "Local value", "Ask at install"])
             if rule in ("accounts", "cidrs"):
                 value = QPlainTextEdit()
-                value.setPlaceholderText("One entry per line")
                 value.setFixedHeight(64)
                 value.textChanged.connect(self.record)
             else:
                 value = QLineEdit()
-                if rule == "reference":
-                    value.setPlaceholderText("ref:alias only")
                 value.textEdited.connect(self.record)
             for control in (mode, value):
                 control.setAccessibleName(field + (" source" if control == mode else " private value"))
                 control.setToolTip(details("networking", "site." + field) or hint("site." + field))
                 line.addWidget(control)
+            show_example(value, "site." + field)
             mode.currentIndexChanged.connect(self.record)
             self.inputs[field] = mode, value
             label = QLabel(field + ("\nSensitive reference" if rule == "reference" else "\nPrivate local"))
             label.setToolTip(details("networking", "site." + field) or hint("site." + field))
+            if rule in ("accounts", "cidrs"):
+                label.setText(label.text() + " · One per line")
             form.addRow(label, line)
         box.addWidget(button("Refresh preview", window.preview))
 

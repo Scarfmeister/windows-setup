@@ -44,6 +44,16 @@ def load(folder=RESOURCE):
 
 
 DATA, _ = load()
+try:
+    EXAMPLES = read(RESOURCE / "examples.json")
+except (OSError, ValueError):
+    EXAMPLES = {}
+
+
+def example(key):
+    """Return display text only. No planner or saved value depends on this file."""
+    value = EXAMPLES.get(key)
+    return f"Example · {value}" if isinstance(value, str) and value.strip() else ""
 
 
 def entry(group, key):

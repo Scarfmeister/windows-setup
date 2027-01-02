@@ -22,9 +22,19 @@ from .model import (
 )
 from .views import (
     SCHEMA, SettingTitle, Grid, Applications, ValueDialog, layout, page, button, combo,
-    hint, lookup, viewer, confirm, display,
+    hint, lookup, viewer, confirm, display, show_example,
 )
 from .gitview import GitView
+
+
+def ask_text(parent, title, label, key):
+    dialog = QInputDialog(parent)
+    dialog.setWindowTitle(title)
+    dialog.setInputMode(QInputDialog.TextInput)
+    dialog.setLabelText(label)
+    show_example(dialog.findChild(QLineEdit), key)
+    accepted = bool(dialog.exec())
+    return dialog.textValue(), accepted
 
 
 class Job(QThread):
@@ -214,7 +224,7 @@ class Window(QMainWindow):
         self.stack.addWidget(self.settings_page)
         bar = layout(True)
         self.query = QLineEdit()
-        self.query.setPlaceholderText("Search this section   Ctrl+F")
+        self.query.setPlaceholderText("Search this section, e.g. startup   Ctrl+F")
         self.modified = QCheckBox("Overrides only")
         self.different = QCheckBox("Different from Default")
         self.different.toggled.connect(self.settings_rows)
@@ -466,7 +476,7 @@ class Window(QMainWindow):
             self.use(new)
 
     def ask_name(self, title):
-        name, ok = QInputDialog.getText(self, title, "Unique computer name (up to 15 characters)")
+        name, ok = ask_text(self, title, "Unique computer name (up to 15 characters)", "profile.name")
         if ok:
             Document(self.root, new_profile(name)).destination()
             if any(d.data["name"].casefold() == name.casefold() for d in self.ws.docs):
@@ -948,7 +958,7 @@ class Window(QMainWindow):
             cats = sorted({a.get("category", "Other") for a in apps.values()})
             old, ok = QInputDialog.getItem(self, "Rename category", "Shared label", cats, 0, False)
             if ok:
-                new, ok = QInputDialog.getText(self, "Rename category", "New or existing label")
+                new, ok = ask_text(self, "Rename category", "New or existing label", "app.category")
                 if ok and new.strip():
                     def rename(data):
                         for app in data["settings"]["applications"]["apps"].values():

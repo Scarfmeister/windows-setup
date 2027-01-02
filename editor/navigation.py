@@ -91,7 +91,7 @@ class Finder(QLineEdit):
 
     def __init__(self, body):
         super().__init__(body)
-        self.setPlaceholderText("Find settings, apps and pages    Ctrl+K")
+        self.setPlaceholderText("Find settings or apps, e.g. Firefox    Ctrl+K")
         self.setAccessibleName("Global search")
         self.setClearButtonEnabled(True)
         self.setMaximumWidth(580)

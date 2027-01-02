@@ -11,7 +11,16 @@ from PySide6.QtWidgets import (
 from .model import ROOT, read
 
 SCHEMA = read(ROOT / "planner/schema.json")
-from .help import hint, entry, details
+from .help import hint, entry, details, example
+
+
+def show_example(control, key):
+    """Keep the example available after typing without editing the field."""
+    text = example(key)
+    if text:
+        control.setPlaceholderText(text)
+        control.setAccessibleDescription(text)
+        control.setToolTip("\n".join(filter(None, (control.toolTip(), text))))
 
 
 def layout(row=False):
@@ -275,6 +284,8 @@ class StorageForm(QWidget):
             self.letter = combo(letters)
             self.label = QLineEdit()
             self.folders = QPlainTextEdit()
+            show_example(self.label, "volume.label")
+            show_example(self.folders, "volume.folders")
             if value:
                 self.letter.setCurrentText(value["letter"])
                 self.label.setText(value["label"])
@@ -357,7 +368,13 @@ class ValueDialog(QDialog):
             control.setReadOnly(rule == "empty")
         else:
             control = QLineEdit(value)
-            control.setPlaceholderText("C:\\Folder" if rule == "path" else rule)
+        if isinstance(control, (QLineEdit, QPlainTextEdit)) and not control.isReadOnly():
+            show_example(control, path)
+        if example(path):
+            sample = QLabel(example(path).replace("\n", "  ·  "))
+            sample.setTextFormat(Qt.PlainText)
+            sample.setWordWrap(True)
+            box.addWidget(sample)
         self.control = control
         if not self.inputs:
             box.addWidget(control)
@@ -400,7 +417,7 @@ class Applications(QWidget):
         box.addLayout(self.manage)
         bar = layout(True)
         self.query = QLineEdit()
-        self.query.setPlaceholderText("Search names, categories, descriptions   Ctrl+F")
+        self.query.setPlaceholderText("Search apps or categories, e.g. Gaming   Ctrl+F")
         self.filter = combo(["All applications", "Selected", "Excluded", "Startup", "Overrides only",
                              "Conflicts", "Missing information", "Overlaps", "Different from Default"])
         self.category = combo(["All categories"])

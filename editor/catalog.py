@@ -1,6 +1,6 @@
 """Presentation of the installed catalog joined to planner assessments."""
 from html import escape
-from .help import SETTINGS, entry, group_for
+from .help import SETTINGS, entry, group_for, example
 from .views import display
 
 
@@ -30,6 +30,8 @@ def detail_html(path, assessment, values):
     for key in ("short", "extended", "tooltip"):
         if record.get(key):
             blocks.append(f"<p>{escape(record[key])}</p>")
+    if example(path):
+        blocks.append("<p>" + escape(example(path)).replace("\n", "<br>") + "</p>")
     for key, value in values:
         blocks.append(f"<b>{escape(key)}</b> &nbsp; {escape(value).replace(chr(10), '<br>')}<br>")
     for key in ("benefits", "limitations", "dependencies", "related", "administrator", "restart", "links"):
