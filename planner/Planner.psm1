@@ -145,7 +145,7 @@ function Resolve-Plan($Root, $Profile, $Draft, $Request=$null) {
     $overlaps = foreach ($group in $groups.Keys) {
         if ($groups[$group].Count -gt 1) { "$group - $($groups[$group] -join ', ')" }
     }
-    foreach ($item in $overlaps) { $warnings += "Potential overlap $item" }
+    # Retain legacy overlap output for CLI consumers without flagging shared categories.
     $unknownPackages = @($rows | Where-Object { $_.selected -and $_.missingPackage } | ForEach-Object { $_.id })
     if ($unknownPackages.Count) { $warnings += "Missing WinGet IDs - $($unknownPackages -join ', ')" }
     if ($catalog.explicitUninstall.Count) { $warnings += 'Explicit uninstall requests require separate review' }

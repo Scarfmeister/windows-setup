@@ -77,7 +77,7 @@
   },
   "Add": {
     "title": "Add",
-    "tooltip": "Create an app in the shared catalog. Choose a unique permanent ID and set the installation and startup defaults."
+    "tooltip": "Create an app in the shared catalog. Enter a display name and set the installation and startup defaults."
   },
   "Edit": {
     "title": "Edit",
@@ -85,7 +85,7 @@
   },
   "Duplicate": {
     "title": "Duplicate",
-    "tooltip": "Copy an app into a new catalog entry. Assign a different ID and check the package and defaults."
+    "tooltip": "Copy an app into a new catalog entry. Enter a new display name and check the package and defaults."
   },
   "Remove": {
     "title": "Remove",

@@ -419,7 +419,7 @@ class Applications(QWidget):
         self.query = QLineEdit()
         self.query.setPlaceholderText("Search apps or categories, e.g. Gaming   Ctrl+F")
         self.filter = combo(["All applications", "Selected", "Excluded", "Startup", "Overrides only",
-                             "Conflicts", "Missing information", "Overlaps", "Different from Default"])
+                             "Conflicts", "Missing information", "Different from Default"])
         self.category = combo(["All categories"])
         self.category.setMaximumWidth(225)
         self.group = QCheckBox("Group")
@@ -429,8 +429,8 @@ class Applications(QWidget):
         box.addLayout(bar)
         self.grid = Grid(["Application", "Install", "Planned", "Startup", "At login", "Default¹",
                           "Category", "Description", "Validation", "Method", "Package ID", "Update",
-                          "Source", "Overlap", "Stable ID", "Website"],
-                         [174, 96, 78, 96, 78, 102, 162, 260, 160, 85, 130, 110, 140, 155, 160, 200])
+                          "Source", "Website"],
+                         [174, 96, 78, 96, 78, 102, 162, 260, 160, 85, 130, 110, 140, 200])
         self.grid.horizontalHeaderItem(1).setToolTip(details("interface", "Install"))
         self.grid.horizontalHeaderItem(3).setToolTip(details("interface", "Startup"))
         self.grid.horizontalHeaderItem(5).setToolTip("Shared install / startup")
@@ -494,7 +494,7 @@ class Applications(QWidget):
             missing = a["missingPackage"] or not a["update"] or not a["description"]
             differs = a["selected"] != a["core"] or a["login"] != (a["core"] and a["defaultLogin"])
             flags = (True, a["selected"], a["install"] == "No", a["login"], modified,
-                     a["issues"], missing, a["overlap"], differs)
+                     a["issues"], missing, differs)
             status = "; ".join(a["issues"]) or ("Missing ID" if a["missingPackage"] else
                      "Update unknown" if not a["update"] else "OK")
             def choice(field, default):
@@ -505,8 +505,8 @@ class Applications(QWidget):
                    yn(a["login"]) if a["selected"] and a["supported"] else "—",
                    f"{yn(a['core'])} / {yn(a['defaultLogin'])}", a["category"], desc, status,
                    a["method"], a["package"] or "—", a["update"] or "Unverified",
-                   "Computer + Default" if modified else "Default", a["overlap"], key, a["website"] or "—"]
-            if flags[self.filter.currentIndex()] and self.query.text().casefold() in " ".join(row).casefold():
+                   "Computer + Default" if modified else "Default", a["website"] or "—"]
+            if flags[self.filter.currentIndex()] and self.query.text().casefold() in " ".join([*row, key]).casefold():
                 keys.append(key)
                 rows.append(row)
                 sections.append(a["category"])
@@ -530,10 +530,7 @@ class Applications(QWidget):
         self.reset.setVisible(not shared)
         self.rows = {}
         for a in plan.get("applications", []):
-            group = a["function"]
-            overlap = group if group and a["selected"] and any(
-                s.startswith(group + " - ") for s in plan["overlaps"]) else ""
-            self.rows[a["id"]] = dict(a, overlap=overlap)
+            self.rows[a["id"]] = a
         previous = self.category.currentText()
         self.category.blockSignals(True)
         self.category.clear()

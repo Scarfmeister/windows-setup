@@ -229,6 +229,7 @@
     },
     "SteamVR": {
       "method": "steam",
+      "update": "Handled by Steam",
       "core": false,
       "login": false,
       "description": "Run compatible VR headsets and launch SteamVR games.",

@@ -636,7 +636,7 @@ class Window(QMainWindow):
         self.indicate()
         self.grid.setColumnHidden(3, self.shared)
         self.apps.grid.setColumnHidden(5, self.shared)
-        signature = (self.shared, result.get("applications"), result.get("overlaps"))
+        signature = (self.shared, result.get("applications"))
         if signature != self.app_cache:
             self.apps.load(result, self.shared)
             self.app_cache = signature
@@ -800,7 +800,7 @@ class Window(QMainWindow):
             if "applications " + key + " " in text:
                 return self.locate("applications", key)
         self.nav.open("applications")
-        self.apps.filter.setCurrentText("Overlaps" if "overlap" in text else "Conflicts" if "ERROR" in text else "Missing information")
+        self.apps.filter.setCurrentText("Conflicts" if "ERROR" in text else "Missing information")
         self.apps.query.clear()
 
     def settings_rows(self):

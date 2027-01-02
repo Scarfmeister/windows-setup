@@ -8,6 +8,11 @@ from PySide6.QtWidgets import (
 from .views import show_example, Grid, SCHEMA, button, combo, display, layout, viewer
 from .help import hint, details
 from .workspace import DEFAULT
+from .inventory import Dependencies, PackagePicker, new_id
+
+COMMON_UPDATES = ["Automatic", "Check at app launch", "Manual"]
+UPDATES = {"winget": ["WinGet", *COMMON_UPDATES], "portable": COMMON_UPDATES,
+           "vendor": COMMON_UPDATES, "steam": ["Handled by Steam"]}
 
 
 class InventoryDialog(QDialog):
@@ -18,6 +23,8 @@ class InventoryDialog(QDialog):
         self.apps = window.ws.shared["applications"]["apps"]
         self.old = self.apps.get(ident, {})
         self.editing = bool(ident and not copy)
+        self.original_id = ident if self.editing else ""
+        self.update_choices = {}
         box = QVBoxLayout(self)
         box.addWidget(QLabel("Shared across computers. Review the impact before saving Default."))
         scroll = QScrollArea()
@@ -27,12 +34,12 @@ class InventoryDialog(QDialog):
         box.addWidget(scroll)
         form = QFormLayout(page)
         self.inputs = {}
-        for key, label in [("id", "Stable ID"), ("displayName", "Display name"), ("category", "Category"),
+        for key, label in [("displayName", "Display name"), ("category", "Category"),
                            ("description", "Description"), ("method", "Install method"), ("package", "Package ID"),
                            ("update", "Update method"), ("website", "Website (HTTPS)"),
                            ("core", "Install by default"), ("startupSupported", "Supports login"),
-                           ("login", "Start by default"), ("function", "Overlap label"),
-                           ("requires", "Requires · one ID per line"), ("settings", "Settings dependency")]:
+                           ("login", "Start by default"),
+                           ("requires", "Requires"), ("settings", "Settings dependency")]:
             val = self.old.get(key, "")
             if key in ("core", "login", "startupSupported"):
                 w = QCheckBox()
@@ -44,16 +51,24 @@ class InventoryDialog(QDialog):
             elif key in ("method", "settings"):
                 w = combo(SCHEMA["app"][key].lstrip("?").split("|"))
                 w.setCurrentText(val or ("none" if key == "settings" else "winget"))
-            elif key in ("description", "requires"):
-                w = QPlainTextEdit("\n".join(val) if key == "requires" else val)
+            elif key == "description":
+                w = QPlainTextEdit(val)
                 w.setFixedHeight(72)
+            elif key == "requires":
+                w = Dependencies(self.apps, self.original_id, val or [])
+            elif key == "update":
+                w = combo([])
+                w.setToolTip("Choose who checks for updates. App launch means opening the app, not signing in to Windows.")
+            elif key == "package":
+                self.packages = PackagePicker(self.inputs["displayName"], self.identifier, "" if copy else val)
+                self.inputs[key] = self.packages.field
+                self.packages.field.setAccessibleName(label)
+                form.addRow(label, self.packages)
+                continue
+            elif key == "displayName":
+                w = QLineEdit((val or ident) if self.editing else "")
             else:
                 w = QLineEdit(val)
-                if key == "id":
-                    w.setText(ident if self.editing else "")
-                    w.setReadOnly(self.editing)
-                if copy and key in ("package", "displayName"):
-                    w.clear()
             if key == "category":
                 show_example(w.lineEdit(), "app.category")
             elif isinstance(w, (QLineEdit, QPlainTextEdit)) and not w.isReadOnly():
@@ -61,28 +76,68 @@ class InventoryDialog(QDialog):
             self.inputs[key] = w
             w.setAccessibleName(label)
             form.addRow(label, w)
+        self.inputs["method"].currentTextChanged.connect(self.method_changed)
+        self.method_changed(self.inputs["method"].currentText())
+        self.finished.connect(lambda _: self.packages.cancel())
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.submit)
         buttons.rejected.connect(self.reject)
         box.addWidget(buttons)
 
+    def identifier(self):
+        return self.original_id or new_id(self.inputs["displayName"].text(), self.apps)
+
+    def method_changed(self, method):
+        update = self.inputs["update"]
+        if hasattr(self, "previous_method"):
+            self.update_choices[self.previous_method] = update.currentData()
+        self.previous_method = method
+        self.packages.setEnabled(method == "winget")
+        self.packages.reset()
+        old = self.old.get("update") if method == self.old.get("method") else None
+        selected = self.update_choices.get(method, old)
+        update.clear()
+        if method != "steam":
+            update.addItem("Unspecified", "")
+        for option in UPDATES[method]:
+            update.addItem(option, option)
+        if selected and method != "steam":
+            if update.findData(selected) < 0:
+                update.addItem(f"{selected} (existing)", selected)
+            update.setCurrentIndex(update.findData(selected))
+        update.setEnabled(method != "steam")
+
     def submit(self):
-        self.ident = self.inputs["id"].text().strip()
-        if not self.ident or (not self.editing and self.ident.casefold() in {k.casefold() for k in self.apps}):
-            QMessageBox.warning(self, "Stable ID", "Supply a new, unique application ID.")
+        name = self.inputs["displayName"].text().strip()
+        self.ident = self.identifier()
+        if not name or not self.ident:
+            QMessageBox.warning(self, "Display name", "Enter a name with letters or numbers.")
             return
+        if name != self.old.get("displayName", self.original_id) or not self.editing:
+            if any(k != self.original_id and name.casefold() == a.get("displayName", k).casefold()
+                   for k, a in self.apps.items()):
+                QMessageBox.warning(self, "Display name", "This name already exists. Add a distinguishing word.")
+                return
         self.record = deepcopy(self.old)
+        if not self.editing:
+            self.record.pop("function", None)
         for key, w in self.inputs.items():
-            if key == "id":
+            if key == "requires":
+                value = list(w.selected)
+            elif key == "package" and self.inputs["method"].currentText() != "winget":
+                if self.editing and self.old["method"] == self.inputs["method"].currentText():
+                    continue
+                value = ""
+            elif key == "update":
+                value = w.currentData()
+            elif key == "displayName" and name == self.ident and key not in self.old:
                 continue
-            if isinstance(w, QCheckBox):
+            elif isinstance(w, QCheckBox):
                 value = w.isChecked()
                 if key == "startupSupported" and value and key not in self.old:
                     continue
             elif isinstance(w, QPlainTextEdit):
                 value = w.toPlainText().strip()
-                if key == "requires":
-                    value = [v.strip() for v in value.splitlines() if v.strip()]
             else:
                 value = (w.currentText() if hasattr(w, "currentText") else w.text()).strip()
             if value in ("", []) or (key == "settings" and value == "none" and key not in self.old):

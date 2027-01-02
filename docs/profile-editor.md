@@ -30,7 +30,13 @@ Ctrl+N creates a computer. Ctrl+D duplicates. Ctrl+Shift+S saves a copy under a 
 
 On a computer, **Install** and **Startup** are independent. Yes adds a stable ID, No excludes it, and Default removes both overrides. Startup choices set or clear loginOverrides. An excluded app has no effective login action. Reset startup clears stale choices. Login does not control services. Select several rows and use Set selected for bulk changes.
 
-On Default, use **Add** or **Duplicate**. Supply a unique stable ID and optionally a display name. Choose the candidate installation method, startup capability and shared preferences. Add a description, package ID, update method, HTTPS website, overlap label or required IDs where known. Select **Edit** to update an existing record. Its stable ID stays fixed. Type a category to add it or use **Categories** to rename or combine labels. Categories affect organization only. Keep [application help](help-resources.md) synchronized with IDs.
+On Default, use **Add** or **Duplicate**. Enter a unique display name. The editor generates a permanent ID, removes spaces and unsupported punctuation and adds a numeric suffix for collisions. Renaming an app keeps all references intact. Type a new category or use **Categories** to combine labels. Sort or group by category to compare similar apps. Keep [application help](help-resources.md) synchronized with inventory keys.
+
+For **winget**, select **Find packages** to search the WinGet community source with the display name and internal ID. This optional lookup can contact the source. Select a matching ID or type one yourself. Check the publisher before saving. Search results do not overwrite manual input. Unavailable WinGet, truncated rows and unfamiliar output formats can require manual entry. Other install methods disable the field. Saving a change away from WinGet drops its package ID.
+
+Choose **Requires** to add an existing app to the dependency list. **Remove** drops only the requirement. Select required apps separately in each affected profile.
+
+Choose **Automatic**, **Check at app launch** or **Manual** for vendor and portable apps. WinGet adds **WinGet** as an update option. Steam always uses **Handled by Steam**. Leave an unknown method unspecified until verified. The update choice documents intended behavior. It does not configure the app or start it at Windows sign-in.
 
 Use **Remove** only to retire a shared inventory record. Review and clear dependent profile and inventory references explicitly first. Review impact before saving. Excluding an application changes one computer's desired selection. Removing a record changes availability across computers. Neither operation uninstalls software.
 

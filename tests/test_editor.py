@@ -538,7 +538,6 @@ class Desktop(Fixture):
         self.wait()
         self.assertTrue(w.ws.shared["applications"]["apps"]["Discord"]["login"])
         dialog = InventoryDialog(w, "Discord", copy=True)
-        dialog.inputs["id"].setText("ChatFixture")
         dialog.inputs["displayName"].setText("Test chat")
         dialog.inputs["category"].setCurrentText("New category")
         dialog.submit()
@@ -546,12 +545,12 @@ class Desktop(Fixture):
         self.wait()
         w.apps.query.clear()
         w.apps.category.setCurrentText("New category")
-        self.assertEqual(g.key(0), "ChatFixture")
+        self.assertEqual(g.key(0), "Testchat")
         g.selectRow(0)
         with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
             w.inventory("Remove")
             self.wait()
-        self.assertNotIn("ChatFixture", w.ws.shared["applications"]["apps"])
+        self.assertNotIn("Testchat", w.ws.shared["applications"]["apps"])
 
     def test_git_buttons_in_disposable_checkout(self):
         w = self.window
